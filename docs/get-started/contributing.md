@@ -1,6 +1,6 @@
 # Contributing a tool: checklist
 
-The process, the pre-release policy and best practices are in [CONTRIBUTING.md](../../CONTRIBUTING.md). This page is the checklist for the pull request.
+The process and best practices are in [CONTRIBUTING.md](../../CONTRIBUTING.md). This page is the checklist for the pull request.
 
 ## Pull requests
 

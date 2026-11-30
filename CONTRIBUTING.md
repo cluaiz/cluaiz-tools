@@ -1,26 +1,19 @@
 # Contributing to Cluaiz Tools
 
-Thank you for helping. Cluaiz is in **pre-release**, and what helps most right now is people using the tools and
-telling us what breaks, what is missing and what could be better.
+Thank you for helping. What helps most is people using the tools and telling us what breaks, what is missing and
+what could be better.
 
-## What we accept during the pre-release
+## What we accept
 
-| Contribution | Cluaiz Tools (this repository) | [Cluaiz Engine](https://github.com/cluaiz/cluaiz) |
-| :--- | :--- | :--- |
-| Bug reports | **Yes** | **Yes** |
-| Hardware reports ("it works / it fails on my machine") | **Yes** | **Yes** |
-| Feedback, ideas, "this is missing" | **Yes** | **Yes** |
-| Fixes to an existing tool | **Yes**, after an issue | Not yet |
-| New tools | **Yes**, after a tool proposal | Not yet |
-| Documentation fixes | **Yes** | Not yet |
+| Contribution | How |
+| :--- | :--- |
+| Bug reports, hardware reports, feedback | Open an issue |
+| Fixes to an existing tool | A pull request after an issue |
+| New tools | A pull request after a tool proposal |
+| Documentation fixes | A pull request |
 
-**Why the Engine does not take pull requests yet:** its base architecture is built and stable, but it can still
-change while it is tested on many machines in this pre-release. Merging outside code now would mean asking people to
-rebase again and again. Pull requests to the Engine open once the pre-release ends with the alpha. Until then,
-issues, reports and discussion there are very welcome.
-
-**Tools are different:** each tool is small and stands on its own, and the tool formats (skills, MCP, WebAssembly)
-are open standards. So new tools and fixes are welcome here now.
+Each tool is small and stands on its own, and the tool formats (skills, MCP, WebAssembly) are open standards. For the
+Engine, see its [CONTRIBUTING.md](https://github.com/cluaiz/cluaiz/blob/main/CONTRIBUTING.md).
 
 ## Before you start
 
