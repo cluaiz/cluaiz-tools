@@ -5,7 +5,7 @@ says what protects you, where that protection ends, and how to report a problem.
 
 ## Supported versions
 
-Cluaiz Tools is in **pre-release**. Security fixes go to `main` and to a new version of the affected tool.
+Security fixes go to `main` and to a new version of the affected tool.
 
 | Version | Supported |
 | :--- | :--- |

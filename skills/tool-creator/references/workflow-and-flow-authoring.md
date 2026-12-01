@@ -83,4 +83,4 @@ cluaiz flow run new-csv-summary
 cluaiz flow draft "when a PDF lands in Downloads, summarise it into Notes"   # a model writes one
 ```
 
-Always run `cluaiz flow validate` before giving a flow to the user. Automation is a draft for review in the Engine; field names may change before a release.
+Always run `cluaiz flow validate` before giving a flow to the user.

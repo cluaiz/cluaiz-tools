@@ -1,15 +1,15 @@
 # Contributing
 
-Cluaiz is in pre-release. What helps most is people trying it on their own machines and reporting what works and what breaks.
+How to help: reports, feedback, code and new tools. The rules for code are in each repository's `CONTRIBUTING.md`.
 
-## What is accepted now
+## Where each contribution goes
 
-| Contribution | Where | Accepted now |
+| Contribution | Where | How |
 |---|---|---|
 | Bug reports | https://github.com/cluaiz/cluaiz/issues | Yes |
 | Hardware reports (works or fails on a CPU, GPU, OS) | Engine issues | Yes, especially macOS, AMD, Intel and low-RAM machines |
 | Feedback, ideas, questions | Issues, or Discord https://discord.gg/mab8kBURz | Yes |
-| Pull requests to the Engine | | Not yet: they open with the alpha release. An issue describing the change is just as useful now |
+| Code for the Engine | https://github.com/cluaiz/cluaiz | As its `CONTRIBUTING.md` says |
 | New tools and fixes to tools (skills, plugins, MCP servers) | https://github.com/cluaiz/cluaiz-tools | Yes, start with an issue or a tool proposal |
 
 Security problems are never reported in public; see `SECURITY.md` in the repository.

@@ -20,10 +20,6 @@ Skills, plugins and MCP servers that give the models in Cluaiz real abilities: s
   <a href="https://discord.gg/mab8kBURz"><b>Discord</b></a>
 </p>
 
-> [!WARNING]
-> **Pre-release.** Every tool starts at v1.0.0 together with the Engine's first pre-release. Tool formats and
-> manifests can still change before the stable release. Please report what breaks.
-
 ## About Cluaiz Tools
 
 A model on its own can only write text. **Tools** let the models in the [Cluaiz Engine](https://github.com/cluaiz/cluaiz)

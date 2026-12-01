@@ -11,7 +11,7 @@ Links such as `references/...` are files of this skill: read them with `read_too
 
 ## What it is
 
-Cluaiz is an AI engine written in Rust, in pre-release (v0.1.x). One process runs models on the user's own GPU, RAM and CPU and serves them to apps, scripts and agents:
+Cluaiz is an AI engine written in Rust. One process runs models on the user's own GPU, RAM and CPU and serves them to apps, scripts and agents:
 
 - GGUF models through a fork of llama.cpp: chat, vision, audio input, embeddings.
 - ONNX models through ONNX Runtime: text-to-speech (Kokoro and others), speech-to-text (Whisper), embeddings.
@@ -72,5 +72,4 @@ cluaiz skill list
 ## How to answer
 
 - Give the exact command or request, then one sentence on what it does.
-- Say "pre-release" when the user may rely on something staying the same: settings, APIs and file layout can still change.
 - Do not describe Cluaiz as only for local models: it also serves provider models through the same API.

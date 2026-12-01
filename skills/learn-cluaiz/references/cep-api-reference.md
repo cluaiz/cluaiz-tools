@@ -52,7 +52,7 @@ curl http://127.0.0.1:8000/v1/cep \
 | `tasks` | `list`, `get`, `result`, `cancel` |
 | `rpc` | `discover` |
 
-Automation adds `flows.*` methods (`list`, `get`, `validate`, `save`, `run`, `runs`, `run_get`, `rerun_from`, `enable`, `disable`, `remove`, `draft`, `explain`, `fix`, `schema`, `nodes`); automation is a draft for review.
+Automation adds `flows.*` methods (`list`, `get`, `validate`, `save`, `run`, `runs`, `run_get`, `rerun_from`, `enable`, `disable`, `remove`, `draft`, `explain`, `fix`, `schema`, `nodes`).
 
 ## Long work: tasks
 

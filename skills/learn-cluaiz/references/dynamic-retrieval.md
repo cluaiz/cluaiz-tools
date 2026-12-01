@@ -9,7 +9,7 @@ Never invent a command, flag, setting, API route or CEP method. Find it, or say 
 3. **Local documentation.** If the Engine repository is in the workspace, read `docs/` there: `docs/api/` for routes and CEP methods, `docs/cmd/` for the command line and the agent, `docs/automation/` for flows. The tools' format is in cluaiz-tools `docs/`.
 4. **The website.** https://cluaiz.com/docs. With a web search tool, search `site:cluaiz.com` or `site:github.com/cluaiz`.
 
-Prefer what the installed version says over a page: Cluaiz is in pre-release and changes between versions.
+Prefer what the installed version says over a page.
 
 ## In the answer
 

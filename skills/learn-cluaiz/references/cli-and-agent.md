@@ -65,4 +65,4 @@ cluaiz agent -p "run the tests and summarise the failures" --output-format json 
 
 ## Automation flows
 
-Flows are YAML or JSON files (`flow: cluaiz.flow/1`) with triggers (`on:`) and steps, run by the Engine. `cluaiz flow validate <file>` checks one, `cluaiz flow save <file>` saves it, `cluaiz flow run <name>` runs it, `cluaiz flow draft "<what it should do>"` writes one with a model. Automation is a draft for review and may change before a release.
+Flows are YAML or JSON files (`flow: cluaiz.flow/1`) with triggers (`on:`) and steps, run by the Engine. `cluaiz flow validate <file>` checks one, `cluaiz flow save <file>` saves it, `cluaiz flow run <name>` runs it, `cluaiz flow draft "<what it should do>"` writes one with a model.

@@ -24,7 +24,7 @@ flowchart TD
 | [references/cli-and-agent.md](references/cli-and-agent.md) | `cluaiz agent`, modes, slash commands, `.agents/`, headless runs, flows |
 | [references/engine-architecture.md](references/engine-architecture.md) | Runtimes, placement planner, speed features, repository folders |
 | [references/cep-api-reference.md](references/cep-api-reference.md) | Routes, authentication, every CEP group and method, tasks |
-| [references/contributing-guide.md](references/contributing-guide.md) | What is accepted during the pre-release, good reports, new tools |
+| [references/contributing-guide.md](references/contributing-guide.md) | How to contribute, good reports, new tools |
 | [references/dynamic-retrieval.md](references/dynamic-retrieval.md) | How the model checks anything not covered |
 
 ## Permissions and dependencies
@@ -53,4 +53,4 @@ cluaiz skill install learn-cluaiz
 
 ## Limits
 
-- Cluaiz is in pre-release; commands and APIs can change between versions. The skill tells the model to prefer `cluaiz --help` and `rpc.discover` of the installed version.
+- The skill tells the model to prefer `cluaiz --help` and `rpc.discover` of the installed version over a web page.
