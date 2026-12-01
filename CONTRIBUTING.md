@@ -10,7 +10,7 @@ what could be better.
 | Bug reports, hardware reports, feedback | Open an issue |
 | Fixes to an existing tool | A pull request after an issue |
 | New tools | A pull request after a tool proposal |
-| Documentation fixes | A pull request |
+| Documentation fixes | A pull request after an issue |
 
 Each tool is small and stands on its own, and the tool formats (skills, MCP, WebAssembly) are open standards. For the
 Engine, see its [CONTRIBUTING.md](https://github.com/cluaiz/cluaiz/blob/main/CONTRIBUTING.md).
@@ -84,6 +84,32 @@ Write in the pull request which model you used and what you asked.
 - For a change to an existing tool, raise its version in `package.json` (`latest_version` and the key under
   `versions`). CI releases only tools whose `package.json` changed.
 - Fill in the checklist in [docs/get-started/contributing.md](docs/get-started/contributing.md).
+- Fill in every section of the pull request template, as described below.
+
+## What you send with your tool
+
+You are responsible for every line you send, however it was written. A reviewer reads your proof first:
+
+- **How it was tested:** the output of `python skills/tool-creator/scripts/validate.py <tool folder>`, the install
+  into a clean `CLUAIZ_HOME`, the model and the prompt you used, and what the tool answered.
+- **Machine:** your OS, the Engine version (`cluaiz --version`) and the model file.
+- **Tested against:** the `main` commit you built on and the Engine release you used.
+- **Status:** "tested and working", or "partly tested" and what was not tested.
+
+## Limits
+
+- A pull request changes at most 800 lines. A larger change is agreed in its issue first and split into steps.
+- Until your first pull request is merged, keep one open at a time.
+- Typo-only or style-only pull requests are not taken; include such fixes in a real change.
+
+## What happens to your pull request
+
+1. The **PR check** reads the template, the linked issue and the size.
+2. A pull request with a red check or an empty template is not reviewed. Fix it and push again; the check reruns.
+3. A maintainer reviews it, may ask for changes, and merges it. A pull request that does not follow this guide
+   can be closed.
+
+AI coding agents: [AGENTS.md](AGENTS.md) has these rules in one place.
 
 ## Best practices
 
