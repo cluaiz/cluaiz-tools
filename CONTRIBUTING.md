@@ -17,7 +17,7 @@ Engine, see its [CONTRIBUTING.md](https://github.com/cluaiz/cluaiz/blob/main/CON
 
 ## Before you start
 
-- **Join the [Discord](https://discord.gg/mab8kBURz)** if you want to contribute. It has channels for contributors,
+- **Join the [Discord](https://discord.gg/CYU6X9f7vd)** if you want to contribute. It has channels for contributors,
   and it is the quickest way to agree on an idea before you build it.
 - **Open an issue first.** For a fix, a [bug report](https://github.com/cluaiz/cluaiz-tools/issues/new/choose).
   For a new tool, a **tool proposal**: what it does, which type, what it needs. A pull request without an issue may

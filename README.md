@@ -17,7 +17,7 @@ Skills, plugins and MCP servers that give the models in Cluaiz real abilities: s
   <a href="docs/README.md"><b>Documentation</b></a> &nbsp;|&nbsp;
   <a href="https://cluaiz.com"><b>Website</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/cluaiz/cluaiz"><b>Engine</b></a> &nbsp;|&nbsp;
-  <a href="https://discord.gg/mab8kBURz"><b>Discord</b></a>
+  <a href="https://discord.gg/CYU6X9f7vd"><b>Discord</b></a>
 </p>
 
 ## About Cluaiz Tools
@@ -236,7 +236,7 @@ with a small model, and open a pull request.
 - **Found a bug in a tool?** [Open an issue](https://github.com/cluaiz/cluaiz-tools/issues/new/choose) with the
   tool's version and what you asked.
 - **Missing a tool, or have an idea?** Open a tool proposal. Tools people ask for are the ones we build next.
-- **Want to talk or help?** Join the [Discord](https://discord.gg/mab8kBURz).
+- **Want to talk or help?** Join the [Discord](https://discord.gg/CYU6X9f7vd).
 - **Found a security problem?** Report it privately, as [SECURITY.md](SECURITY.md) describes.
 
 
