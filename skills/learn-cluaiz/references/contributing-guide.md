@@ -8,7 +8,7 @@ How to help: reports, feedback, code and new tools. The rules for code are in ea
 |---|---|---|
 | Bug reports | https://github.com/cluaiz/cluaiz/issues | Yes |
 | Hardware reports (works or fails on a CPU, GPU, OS) | Engine issues | Yes, especially macOS, AMD, Intel and low-RAM machines |
-| Feedback, ideas, questions | Issues, or Discord https://discord.gg/mab8kBURz | Yes |
+| Feedback, ideas, questions | Issues, or Discord https://discord.gg/CYU6X9f7vd | Yes |
 | Code for the Engine | https://github.com/cluaiz/cluaiz | As its `CONTRIBUTING.md` says |
 | New tools and fixes to tools (skills, plugins, MCP servers) | https://github.com/cluaiz/cluaiz-tools | Yes, start with an issue or a tool proposal |
 

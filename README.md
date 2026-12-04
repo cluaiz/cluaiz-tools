@@ -7,17 +7,20 @@ Skills, plugins and MCP servers that give the models in Cluaiz real abilities: s
 
 </br>
 <p align="center">
-  <img src="https://img.shields.io/badge/Status-Pre--release-orange?style=for-the-badge" alt="Status">
   <img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=for-the-badge" alt="License">
   <img src="https://img.shields.io/badge/Runtime-WebAssembly_%26_MCP-purple?style=for-the-badge" alt="Runtime">
-  <img src="https://img.shields.io/badge/Tools-23-success?style=for-the-badge" alt="Tools">
+  <img src="https://img.shields.io/badge/Tools-24-success?style=for-the-badge" alt="Tools">
 </p>
 
 <p align="center">
   <a href="docs/README.md"><b>Documentation</b></a> &nbsp;|&nbsp;
   <a href="https://cluaiz.com"><b>Website</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/cluaiz/cluaiz"><b>Engine</b></a> &nbsp;|&nbsp;
-  <a href="https://discord.gg/mab8kBURz"><b>Discord</b></a>
+  <a href="https://discord.gg/CYU6X9f7vd"><b>Discord</b></a>
+</p>
+
+<p align="center">
+  <video src="https://github.com/user-attachments/assets/2820e407-e509-4702-b93f-d2f4337428eb" controls width="100%"></video>
 </p>
 
 ## About Cluaiz Tools
@@ -27,8 +30,8 @@ act: look things up, read and write files, run code, use a browser, call service
 
 This repository is the official registry of those tools:
 
-- **23 tools** in three types: WebAssembly plugins, skills and MCP servers.
-- **Installed with one command** (`cluaiz plugin install web-search`). Plugins and most skills need nothing else; MCP servers need Node.js or `uv`.
+- **24 tools** in three types: WebAssembly plugins, skills and MCP servers.
+- **Installed with one command** (`cluaiz plugin install web-search`). Most plugins and skills need nothing else (`ocr` uses the Tesseract program); MCP servers need Node.js or `uv`.
 - **Loaded only when needed.** The model sees short cards only for the tools that fit the message, and the full
   instructions only when it asks for one, so tools leave room for the work in a small model's context.
 - **Run under the Engine's rules:** plugins in a WebAssembly sandbox, keys never shown to a plugin, and approval
@@ -66,12 +69,11 @@ cluaiz plugin config web-search TAVILY_API_KEY    # a free key gives dependable 
 
 | Type | What it is | Runs as | Needs on your machine | Choose it when the tool must |
 | :--- | :--- | :--- | :--- | :--- |
-| **Plugin** | Functions compiled to one WebAssembly file | Inside the Engine, in a sandbox | Nothing | Compute from its input, or call public `https` services |
+| **Plugin** | Functions compiled to one WebAssembly file | Inside the Engine, in a sandbox | Nothing; `ocr` needs Tesseract | Compute from its input, or call public `https` services |
 | **Skill** | Instructions in `SKILL.md`, optionally with scripts | Instructions for the model; scripts as normal programs | Nothing, or the script's language (Python) | Teach the model a way of working, or run a small script |
 | **MCP server** | An outside program that speaks MCP | A separate process the Engine starts | Usually Node.js or `uv` | Use files, programs or a service that already has an MCP server |
 
-**Extensions** in [`extensions/`](extensions/) are mini-apps for the Cluaiz App. They are experimental, are not
-in the registry, and the Engine does not run them.
+**Extensions** in [`extensions/`](extensions/) are mini-apps for the Cluaiz App. The App runs them, not the Engine.
 
 [Skills, plugins, MCP and extensions](docs/architecture/plugin_vs_mcp_vs_extension_vs_skill.md) explains the
 differences in detail.
@@ -87,6 +89,7 @@ differences in detail.
 | `time` | The date and time on this computer, and date arithmetic | No |
 | `rank` | Ranks documents it is given against a query. It cannot read files | No |
 | `web-search` | Searches the web and reads pages. Works without a key; a free key or SearXNG makes it dependable | `https` only |
+| `ocr` | Reads the text in a photo or scan on this computer, in many languages | Only to download a language file once |
 
 ### Skills
 
@@ -226,7 +229,7 @@ with a small model, and open a pull request.
 | [`plugins/`](plugins/) | WebAssembly plugins, each with `package.json`, `SKILL.md`, `README.md` and Rust source |
 | [`skills/`](skills/) | Skills, each with `package.json`, `SKILL.md`, `README.md` and optional `scripts/` |
 | [`mcp/`](mcp/) | MCP server packages: a `package.json` with the pinned command, plus `SKILL.md` and `README.md` |
-| [`extensions/`](extensions/) | Experimental App mini-apps, not released |
+| [`extensions/`](extensions/) | Mini-apps for the Cluaiz App |
 | [`docs/`](docs/) | Guides, specifications and architecture |
 | [`registry.json`](registry.json) | The entry point the Engine reads |
 | [`.github/`](.github/) | The Tools Builder workflow and issue templates |
@@ -236,7 +239,7 @@ with a small model, and open a pull request.
 - **Found a bug in a tool?** [Open an issue](https://github.com/cluaiz/cluaiz-tools/issues/new/choose) with the
   tool's version and what you asked.
 - **Missing a tool, or have an idea?** Open a tool proposal. Tools people ask for are the ones we build next.
-- **Want to talk or help?** Join the [Discord](https://discord.gg/mab8kBURz).
+- **Want to talk or help?** Join the [Discord](https://discord.gg/CYU6X9f7vd).
 - **Found a security problem?** Report it privately, as [SECURITY.md](SECURITY.md) describes.
 
 
