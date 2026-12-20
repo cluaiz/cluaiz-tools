@@ -27,7 +27,16 @@ flowchart TD
 | Function | Input | Result |
 |---|---|---|
 | `web_search` | `query`, optional `max_results` (1 to 10) | Titles, links, snippets, and the provider that answered |
-| `web_fetch` | `url`, optional `max_chars` (up to 50000) | The page's title, description, and extracted body text |
+| `web_fetch` | `url`, optional `max_chars` (up to 50000), `selector`, `attribute`, `format` | Default: title, description and body text. See targeted extraction below |
+
+## Targeted extraction
+
+Use `{"url":"https://www.iana.org/help/example-domains","selector":"#example-domains"}` to read a heading.
+Use `{"url":"https://www.iana.org/help/example-domains","selector":".navigation a","attribute":"href"}` to read link targets without following them. Relative links remain relative.
+
+Without a selector the default response still has `content`. CSS selection returns `items` in document order. Missing attributes are null. An empty array means no matches in the downloaded portion. Check `source_truncated` before concluding a page has no matches. The plugin limits each download to 2 MiB. The first 100 matches share the character budget. Check `output_truncated` before using the last item. For HTML use `format: "html"` without an attribute. This returns decoded source or serialized matching elements. Treat markup as untrusted data and escape it before display.
+
+The existing scraper parser reads static HTML. Explicit selectors include menu text that the article reader discards. For JavaScript-generated content use the browser tool. An invalid selector fails before fetching. Correct the CSS and repeat the call.
 
 ## Search Providers
 
@@ -113,3 +122,15 @@ cargo test
 ```
 
 The tests run natively against a stand-in for the Engine.
+
+## Verification and pending work
+
+Run 144 used Engine 0.3.0 on an isolated Linux CPU VM. The final native suite passed 28 tests.
+Six direct CEP checks covered heading, links, HTML, no match, invalid CSS and the default reader.
+Qwen3 4B returned 21 of 22 link entries in both completed answers, including all 17 distinct URLs.
+Use the tool result when duplicate counts matter. Repeat with cargo test --locked and the WebAssembly build above.
+
+| Pending | Check |
+| --- | --- |
+| Model transcription | Compare every returned href in order, including duplicates. |
+| Dynamic pages | Check browser extraction after navigation separately. |

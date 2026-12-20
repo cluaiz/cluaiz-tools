@@ -21,6 +21,21 @@ pub fn text_of(html: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// Explicit selection includes navigation and footer text, even outside the article.
+pub fn selected_text(element: scraper::ElementRef<'_>) -> String {
+    let mut out = String::new();
+    for node in element.descendants() {
+        let Some(text) = node.value().as_text() else { continue };
+        if node.ancestors().any(|p| p.value().as_element().is_some_and(|e|
+            matches!(e.name(), "style" | "script" | "template" | "noscript"))) { continue; }
+        for word in text.split_whitespace() {
+            if !out.is_empty() { out.push(' '); }
+            out.push_str(word);
+        }
+    }
+    out
+}
+
 /// A page's title and description
 pub fn details_of(html: &str) -> (String, String) {
     let document = Html::parse_document(html);

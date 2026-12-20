@@ -21,7 +21,22 @@ fn normalise(url: &str) -> String {
     }
 }
 
-pub fn fetch(http: &mut dyn Http, url: &str, max_chars: Option<u64>) -> Value {
+#[cfg(test)]
+fn fetch(http: &mut dyn Http, url: &str, max_chars: Option<u64>) -> Value {
+    read(http, url, &max_chars.map_or(json!({}), |n| json!({"max_chars":n})))
+}
+
+pub fn read(http: &mut dyn Http, url: &str, args: &Value) -> Value {
+    let options = match crate::selection::Selection::parse(args) {
+        Ok(options) => options,
+        Err(problem) => return problem,
+    };
+    if url.trim().is_empty() { return error("A page URL is required"); }
+    let max_chars = match args.get("max_chars") {
+        None => None,
+        Some(value) if value.as_u64().is_some_and(|n| n > 0) => value.as_u64(),
+        _ => return error("max_chars must be a positive integer"),
+    };
     if url.contains("{{") {
         return error("That is not a web address");
     }
@@ -37,10 +52,16 @@ pub fn fetch(http: &mut dyn Http, url: &str, max_chars: Option<u64>) -> Value {
 
     let body = answer["body"].as_str().unwrap_or("");
     let kind = answer["content_type"].as_str().unwrap_or("").to_ascii_lowercase();
-    let is_html = kind.contains("html") || (kind.is_empty() && body.trim_start().starts_with('<'));
+    let kind = kind.split(';').next().unwrap_or("").trim();
+    let is_html = matches!(kind, "text/html" | "application/xhtml+xml") || (kind.is_empty() && body.trim_start().starts_with('<'));
     let is_text = kind.starts_with("text/") || kind.contains("json") || kind.contains("xml");
     if !is_html && !is_text {
         return error(format!("{target} is not a text page ({kind})"));
+    }
+    if options.requires_html() {
+        if !is_html { return error("HTML extraction requires an HTML page"); }
+        let limit = max_chars.unwrap_or(DEFAULT_CHARS).clamp(1, MOST_CHARS) as usize;
+        return options.extract(body, limit, answer["truncated"].as_bool().unwrap_or(false), &answer["final_url"]);
     }
     let (title, description, text) = if is_html {
         let (title, description) = html::details_of(body);

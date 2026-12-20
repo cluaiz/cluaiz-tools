@@ -8,6 +8,7 @@ mod fetch;
 mod host;
 mod html;
 mod search;
+mod selection;
 
 use host::Http;
 use serde_json::{json, Value};
@@ -40,15 +41,14 @@ fn handle(input: &[u8], http: &mut dyn Http) -> Value {
         return error("The input must be JSON with a \"query\" or a \"url\"");
     };
     if let Some(url) = args.get("url").and_then(Value::as_str) {
-        let max_chars = args.get("max_chars").and_then(Value::as_u64);
-        return fetch::fetch(http, url, max_chars);
+        return fetch::read(http, url, &args);
     }
     let Some(query) = args.get("query").and_then(Value::as_str).map(str::trim).filter(|q| !q.is_empty()) else {
         return error("Give a \"query\" to search for, or a \"url\" to read");
     };
     // A model often passes a link as the query. Read it
     if !query.contains(char::is_whitespace) && (query.starts_with("https://") || query.starts_with("http://")) {
-        return fetch::fetch(http, query, None);
+        return fetch::read(http, query, &args);
     }
     search::search(http, query, args.get("max_results").and_then(Value::as_u64))
 }
@@ -79,3 +79,6 @@ mod tests {
         assert_eq!(handle(br#"{"query":"  "}"#, &mut http)["status"], "error");
     }
 }
+
+#[cfg(test)]
+mod test_selection;
