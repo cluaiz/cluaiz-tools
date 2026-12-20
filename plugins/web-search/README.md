@@ -38,6 +38,16 @@ Without a selector the default response still has `content`. CSS selection retur
 
 The existing scraper parser reads static HTML. Explicit selectors include menu text that the article reader discards. For JavaScript-generated content use the browser tool. An invalid selector fails before fetching. Correct the CSS and repeat the call.
 
+## Discover a page's links
+
+Call web_discover with {"discover_url":"https://www.iana.org/help/example-domains"}.
+One static page yields up to 100 distinct same-origin HTTPS destinations and short labels.
+The first base URL resolves relative references. Fragments collapse, queries stay distinct.
+External destinations and credentials are excluded. A redirected response is discarded after
+the Engine follows the redirect. Supply the intended final address directly. Check both
+truncation flags. Discovery only reads the seed and does not verify the linked pages.
+Run cargo test discovery to check URL resolution, filtering, redirects and limits.
+
 ## Search Providers
 
 Providers are tried in this order. One that is not set up costs no request.
