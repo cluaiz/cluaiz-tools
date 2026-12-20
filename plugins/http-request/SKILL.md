@@ -6,6 +6,7 @@ description: "Use when a public HTTPS API offers JSON, plain text or metadata."
 # HTTP Request
 
 Use http_request to read a public HTTPS API. Send only public input.
+Use a saved connection:PROJECT_ID:NAME reference only when the owner supplied that name.
 Keep credentials, cookies, signed links and personal data out of arguments.
 Use GET for a page of JSON, HEAD for metadata and OPTIONS for an Allow header.
 

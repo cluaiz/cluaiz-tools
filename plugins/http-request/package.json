@@ -46,6 +46,11 @@
             "type": "string",
             "description": "Public HTTPS URL without credentials or fragments."
           },
+          "connection": {
+            "type": "string",
+            "description": "Saved connection:PROJECT_ID:NAME reference. Use the active project. Never supply a key.",
+            "pattern": "^connection:[a-zA-Z0-9_-]{1,100}:[a-zA-Z0-9_-]{1,100}$"
+          },
           "method": {
             "type": "string",
             "enum": [

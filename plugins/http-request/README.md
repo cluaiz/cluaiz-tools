@@ -1,6 +1,9 @@
 # HTTP Request
 
-Read public HTTPS endpoints. GET returns a JSON value or text. HEAD reads
+Read HTTPS endpoints. For an authenticated call, pass a saved connection name
+such as connection:shop:orders. The owner sets it in tools.set_settings for
+the active project. The host checks the origin and method and sends a bearer
+token or X-API-Key only after approval. GET returns a JSON value or text. HEAD reads
 metadata and OPTIONS can report allowed methods. Each call visits one URL.
 The host checks network permissions and refuses redirects and private addresses.
 
@@ -39,4 +42,4 @@ and method. On older hosts a write is rejected before any request.
 
 | Topic | Next check |
 | --- | --- |
-| Credentials | Check project and organisation isolation before using private APIs. |
+| Credentials | Test the installed client with a private test service. |
