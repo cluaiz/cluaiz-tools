@@ -7,6 +7,15 @@ description: "Uses a real browser: opens pages, reads them, clicks, types and ta
 
 For a page that needs no clicks, `web_fetch` is faster if it is installed.
 
+## Dynamic pages
+
+Use agent_browser_wait_for_selector with a CSS selector such as #product .price
+and state attached to wait for the element in the document. Read it with
+agent_browser_get_text. Scroll the control into view before clicking. Check
+agent_browser_get_title and agent_browser_get_url after navigation.
+Use agent_browser_forward after going back. Reload only when repeating the
+page request is safe.
+
 ## Steps
 
 1. `agent_browser_open` with the `url`. If the user says show, watch or see, also pass `headed: true`, so a window opens.

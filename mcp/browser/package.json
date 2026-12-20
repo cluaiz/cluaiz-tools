@@ -127,6 +127,13 @@
     "agent_browser_a11y": [
       "selector",
       "tags"
+    ],
+    "agent_browser_get_title": [],
+    "agent_browser_forward": [],
+    "agent_browser_reload": [],
+    "agent_browser_wait_for_selector": [
+      "selector",
+      "state"
     ]
   },
   "execution": {
@@ -144,8 +151,29 @@
       "AGENT_BROWSER_IDLE_TIMEOUT_MS": "300000"
     }
   },
-  "latest_version": "1.0.0",
+  "latest_version": "1.1.0",
   "versions": {
+    "1.1.0": {
+      "updated_at": "2026-12-20T14:40:57Z",
+      "command": "npx",
+      "args": [
+        "-y",
+        "agent-browser@0.41.2",
+        "mcp",
+        "--tools",
+        "core,debug,network"
+      ],
+      "env": {
+        "AGENT_BROWSER_CONTENT_BOUNDARIES": "1",
+        "AGENT_BROWSER_MAX_OUTPUT": "20000",
+        "AGENT_BROWSER_IDLE_TIMEOUT_MS": "300000"
+      },
+      "files": {
+        "readme": "README.md",
+        "icon": "assets/icon.svg",
+        "skill": "SKILL.md"
+      }
+    },
     "1.0.0": {
       "updated_at": "2026-11-10T04:30:48Z",
       "command": "npx",

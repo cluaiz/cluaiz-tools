@@ -11,7 +11,7 @@ Test the sign-up form on http://localhost:3000 and tell me what is broken.
 - **Purpose:** Provides full browser automation, interactive DOM snapshots, console/network diagnostics, and accessibility auditing for JavaScript-rendered websites and local development servers.
 - **Package Type:** MCP Server (`npx -y agent-browser@0.41.2 mcp --tools core,debug,network`)
 - **Platform Support:** Tested on Windows; requires Node.js and a Chromium browser.
-- **Security Boundary:** Runs in an isolated browser profile; `expose` in `package.json` restricts the model to 18 audited tools and blocks arbitrary page JavaScript evaluation (`eval`).
+- **Security Boundary:** Runs in an isolated browser profile; `expose` in `package.json` restricts the model to 22 listed tools and blocks arbitrary page JavaScript evaluation (`eval`).
 
 ## System Architecture & Execution Flow
 
@@ -42,7 +42,7 @@ Firefox and Safari are not supported.
 
 ## What the Model Can Reach
 
-The browser runs in its own window and profile, so the model does not get your logins. `expose` in `package.json` gives the model 18 of the server's tools. It cannot run JavaScript in a page, change certificate settings, or pass extra arguments, and the Engine refuses such a call.
+The browser runs in its own window and profile, so the model does not get your logins. `expose` in `package.json` gives the model 22 of the server's tools. It cannot run JavaScript in a page, change certificate settings, or pass extra arguments, and the Engine refuses such a call.
 
 The model can open any address the browser can, including local ones such as `http://localhost:3000`, so a website under development can be tested. Calls ask for approval unless you allow them.
 
@@ -107,4 +107,16 @@ No dependencies.
 cluaiz mcp install browser
 ```
 
-Tested on Windows only.
+## Navigation checks
+
+Run 150 on Linux used the pinned MCP server with a local JavaScript fixture.
+The 20 calls covered a delayed price, a click, history in both directions,
+reload and a PNG screenshot. Use the run's nav150.py with nav150.sh to repeat
+the sequence inside an isolated browser. Wait for the element to be attached
+before reading text below the viewport. Scroll to it before clicking.
+
+## Pending
+
+| Check | Where |
+| --- | --- |
+| Repeat the navigation sequence through the installed package | Engine MCP client |
