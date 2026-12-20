@@ -11,6 +11,9 @@ mod frontier;
 mod host;
 mod html;
 mod paths;
+mod refresh;
+#[cfg(test)]
+mod test_refresh;
 mod search;
 mod selection;
 mod sitemap;
@@ -47,6 +50,10 @@ fn handle(input: &[u8], http: &mut dyn Http) -> Value {
     let Ok(args) = serde_json::from_slice::<Value>(input) else {
         return error("The input must be JSON with a \"query\" or a \"url\"");
     };
+    if args.get("refresh").is_some() && (!args["url"].is_string()
+        || ["crawl_url","discover_url","query"].iter().any(|key| args.get(*key).is_some())) {
+        return error("Use refresh only with a web_fetch URL");
+    }
     if args.get("crawl_url").is_some() {
         if ["query", "url", "discover_url"].iter().any(|k| args.get(*k).is_some()) {
             return error("Use one web operation at a time");

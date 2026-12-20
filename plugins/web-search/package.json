@@ -116,6 +116,7 @@
             ],
             "description": "Default text. html gives decoded source or the selected outer HTML in items."
           },
+          "refresh": {"type":"object","description":"Use {} for a first robots-aware read. Repeat the returned refresh object with the same URL and options. Keep the saved body on not_modified or error."},
           "max_chars": {
             "type": "integer",
             "description": "Most characters to return, up to 50000. Default 12000"
@@ -161,8 +162,19 @@
       }
     }
   ],
-  "latest_version": "1.3.0",
+  "latest_version": "1.4.0",
   "versions": {
+    "1.4.0": {
+      "updated_at": "2026-12-20T10:49:58Z",
+      "builds_os": [
+        "wasm"
+      ],
+      "files": {
+        "readme": "README.md",
+        "skill": "SKILL.md",
+        "icon": "assets/icon.svg"
+      }
+    },
     "1.3.0": {
       "updated_at": "2026-12-20T09:59:26Z",
       "builds_os": [

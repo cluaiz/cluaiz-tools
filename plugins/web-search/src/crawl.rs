@@ -9,7 +9,7 @@ fn limit(args: &Value, name: &str, default: u64, min: u64, max: u64) -> Result<u
         .ok_or_else(|| error(format!("{name} must be an integer from {min} to {max}")))
 }
 
-fn rules(http: &mut dyn Http, seed: &Url) -> Result<String, Value> {
+pub(crate) fn rules(http: &mut dyn Http, seed: &Url) -> Result<String, Value> {
     let path = seed.join("/robots.txt").map_err(|_| error("Invalid robots URL"))?;
     let response = discovery::request(http, &path, true)?;
     match response["status"].as_u64() {

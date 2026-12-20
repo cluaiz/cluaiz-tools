@@ -185,3 +185,15 @@ parent for map entries at depth 1, even when the seed has no link to them.
 Exclusions apply to maps and pages. Includes apply to discovered pages.
 Check sitemap_requests and sitemap_truncated. If clipped, run narrower crawls
 or submit child maps separately. Resume continues from the saved queue without rereading the sitemap.
+
+### Recheck a saved page
+
+Call web_fetch with refresh set to {} and an absolute HTTPS URL. Save the
+complete result and its refresh object together. Repeat that object with the
+same URL, selector, attribute, format and max_chars in the next scheduled run.
+Each call checks robots and refuses redirects. HTTP 304 returns not_modified
+without content. Keep the old copy on that status or any error, including
+truncation. On 429 or 503 use retry_after when present to schedule a later call.
+Only a complete success supplies a replacement candidate. Compare content or
+items before writing because a site can return HTTP 200 even for identical data.
+Keep the new refresh object after comparison. Run cargo test refresh to check.

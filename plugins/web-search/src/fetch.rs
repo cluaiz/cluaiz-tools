@@ -41,7 +41,16 @@ pub fn read(http: &mut dyn Http, url: &str, args: &Value) -> Value {
         return error("That is not a web address");
     }
     let target = normalise(url);
+    if let Some(previous) = args.get("refresh") {
+        return crate::refresh::read(http, &target, previous, args, MOST_BYTES, |answer| {
+            extract(&target, max_chars, options, answer)
+        }).unwrap_or_else(|problem| problem);
+    }
     let answer = http.fetch(&json!({ "url": target, "max_bytes": MOST_BYTES }));
+    extract(&target, max_chars, options, &answer)
+}
+
+fn extract(target: &str, max_chars: Option<u64>, options: crate::selection::Selection<'_>, answer: &Value) -> Value {
     if let Some(message) = answer.get("error").and_then(Value::as_str) {
         return error(format!("Could not read {target}: {message}"));
     }
