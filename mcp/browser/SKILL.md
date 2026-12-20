@@ -16,6 +16,15 @@ agent_browser_get_title and agent_browser_get_url after navigation.
 Use agent_browser_forward after going back. Reload only when repeating the
 page request is safe.
 
+## Skipping downloads
+
+Only when the user wants resources blocked, set agent_browser_network_route
+before opening the site. Use abort true, a URL pattern limited to the intended
+site and resourceType image,media to skip pictures, audio and video.
+Keep scripts enabled when the page needs them. Remove your pattern with
+agent_browser_network_unroute and the same url when finished. Leave other
+routes alone. Never treat a blocked page as complete.
+
 ## Steps
 
 1. `agent_browser_open` with the `url`. If the user says show, watch or see, also pass `headed: true`, so a window opens.

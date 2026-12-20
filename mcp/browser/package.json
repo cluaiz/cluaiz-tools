@@ -121,6 +121,14 @@
     "agent_browser_errors": [
       "clear"
     ],
+    "agent_browser_network_route": [
+      "url",
+      "resourceType",
+      "abort"
+    ],
+    "agent_browser_network_unroute": [
+      "url"
+    ],
     "agent_browser_network_requests": [
       "status"
     ],
