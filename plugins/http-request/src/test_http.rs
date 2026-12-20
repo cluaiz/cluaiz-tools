@@ -115,3 +115,15 @@ fn metadata_and_text() {
     );
     assert_eq!(reply["text"], "ok");
 }
+
+#[test]
+fn protected_execution_only_asks_for_a_host_grant() {
+    let args = json!({"operation":"spend_approval","method":"PATCH","url":"https://other.test","text":"ignored"});
+    let result = handle(args.to_string().as_bytes(), |req| {
+        assert_eq!(req, &json!({"method":"APPROVED_HTTP","url":""}));
+        json!({"code":"approval_required","error":"no grant"})
+    });
+    assert_eq!(result["code"],"approval_required");
+    let result = invoke(args,json!({"status":201,"content_type":"application/json","body":"true","truncated":false}));
+    assert_eq!(result["json"], true);
+}

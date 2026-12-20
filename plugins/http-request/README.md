@@ -26,6 +26,15 @@ The request timeout defaults to 10000 ms and can be set from 1 to 20000 ms.
 Run cargo test --locked for query ordering, metadata, malformed responses,
 limits and denied input. See src/lib.rs for validation before the host call.
 
+## Approved changes
+
+POST, PUT, PATCH and DELETE require a fresh Engine approval for each call.
+Supply at most one of json, text or form. The encoded body limit is 65536 bytes.
+Use If-Match for version checks or Idempotency-Key where the service supports it.
+Never retry a write after an uncertain result without checking the service first.
+The Engine constructs the HTTP request. The module receives only the operation
+and method. On older hosts a write is rejected before any request.
+
 ## Pending
 
 | Topic | Next check |

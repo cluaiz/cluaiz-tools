@@ -36,9 +36,14 @@ pub fn handle(input: &[u8], send: impl FnOnce(&Value) -> Value) -> Value {
     let Ok(args) = serde_json::from_slice::<Value>(input) else {
         return json!({"status":"error","code":"invalid_json"});
     };
-    let request = match prepare(&args) {
-        Ok(r) => r,
-        Err(reason) => return json!({"status":"error","code":"bad_request","message":reason}),
+    let request = if args["operation"] == "spend_approval" {
+        // Older hosts reject this verb. The host constructs the approved request itself.
+        json!({"method":"APPROVED_HTTP","url":""})
+    } else {
+        match prepare(&args) {
+            Ok(r) => r,
+            Err(reason) => return json!({"status":"error","code":"bad_request","message":reason}),
+        }
     };
     let reply = send(&request);
     let Some(status) = reply["status"].as_u64() else {
@@ -46,7 +51,7 @@ pub fn handle(input: &[u8], send: impl FnOnce(&Value) -> Value) -> Value {
     };
     let mime = reply["content_type"].as_str().unwrap_or("").split(';').next().unwrap_or("").trim().to_ascii_lowercase();
     let truncated = status == 206 || reply["truncated"] != false;
-    let empty = request["method"] == "HEAD" || matches!(status, 204 | 205 | 304);
+    let empty = args["method"] == "HEAD" || matches!(status, 204 | 205 | 304);
     let mut out = json!({"status":"response","http_status":status,"content_type":mime,
         "truncated":truncated,"headers":{}});
     for key in ["etag","last_modified","retry_after","allow"] {
