@@ -56,7 +56,7 @@ impl Paths {
         })
     }
 
-    fn excluded(&self, url: &Url) -> bool {
+    pub fn excluded(&self, url: &Url) -> bool {
         Self::matches(url, &self.exclude)
     }
 

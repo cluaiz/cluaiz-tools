@@ -13,6 +13,9 @@ mod html;
 mod paths;
 mod search;
 mod selection;
+mod sitemap;
+#[cfg(test)]
+mod test_sitemap;
 
 use host::Http;
 use serde_json::{json, Value};

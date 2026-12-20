@@ -148,6 +148,7 @@
       "parameters": {
         "type": "object",
         "properties": {
+          "sitemap_url": {"type":"string","description":"Same-origin HTTPS XML sitemap or index. Repeat on resume. Requires depth >= 1."},
           "include_paths": {"type":"array","items":{"type":"string"},"description":"1 to 32 path prefixes for discovered pages. Includes do not restrict the seed."},
           "exclude_paths": {"type":"array","items":{"type":"string"},"description":"1 to 32 path prefixes to skip. Exclusions win, including for the seed."},
           "continuation": {"type":"object","description":"Pass the previous result's complete continuation with the same seed and depth."},

@@ -1,6 +1,6 @@
 use crate::{discovery, error, host::Http, html};
 use serde_json::{json, Value};
-use crate::frontier;
+use crate::{frontier, sitemap};
 use url::Url;
 
 fn limit(args: &Value, name: &str, default: u64, min: u64, max: u64) -> Result<u64, Value> {
@@ -29,13 +29,24 @@ pub fn run(http: &mut dyn Http, args: &Value) -> Result<Value, Value> {
     let pages = limit(args, "max_pages", 4, 1, 15)?;
     let chars = limit(args, "max_chars", 1000, 1, 3000)?;
     let paths = crate::paths::Paths::parse(args, &seed)?;
-    let scope = if args.get("include_paths").is_some() || args.get("exclude_paths").is_some() {
+    let map = sitemap::source(args, &seed, depth, &paths)?;
+    let mut scope = if args.get("include_paths").is_some() || args.get("exclude_paths").is_some() {
         json!([args["include_paths"], args["exclude_paths"]])
     } else { Value::Null };
+    if let Some(url) = &map { scope = json!([scope, url.as_str()]); }
     let (mut seen, mut queue) = frontier::restore(&seed, depth, args.get("continuation"))?;
     if let Some(state) = args.get("continuation") {
         if state["scope"] != scope || queue.iter().any(|(url, _, _)| !paths.allows(url)) {
             return Err(error("Continuation does not match crawl paths"));
+        }
+    }
+    let mut maps = Vec::new();
+    if let (Some(url), Some(state)) = (&map, args.get("continuation")) {
+        let raw = state["maps"].as_array().filter(|v| v.len() <= 4)
+            .ok_or_else(|| error("Invalid sitemap history"))?;
+        maps = raw.iter().map(discovery::seed).collect::<Result<Vec<_>, _>>()?;
+        if maps.first() != Some(url) || maps.iter().any(|m| m.origin() != seed.origin() || seen.contains(m)) {
+            return Err(error("Invalid sitemap history"));
         }
     }
     let robots = rules(http, &seed)?;
@@ -43,9 +54,25 @@ pub fn run(http: &mut dyn Http, args: &Value) -> Result<Value, Value> {
     let mut blocked = 0;
     let mut partial = false;
     let mut failed = 0;
-    while results.len() < pages as usize {
+    let mut sitemap_requests = 0;
+    if let Some(url) = map.filter(|_| args.get("continuation").is_none()) {
+        if !sitemap::allowed(&robots, &seed) { return Err(error("Seed disallowed by robots.txt")); }
+        let (urls, sources, cut) = sitemap::discover(http, &url, &paths, &robots)?;
+        maps = sources;
+        if maps.contains(&seed) { return Err(error("Seed listed as a sitemap")); }
+        sitemap_requests = maps.len() as u64;
+        partial |= cut;
+        for target in urls {
+            if maps.contains(&target) || seen.contains(&target) { continue; }
+            if seen.len() >= 128 { partial = true; break; }
+            seen.insert(target.clone());
+            queue.push_back((target, 1, Some(seed.to_string())));
+        }
+    }
+    let sitemap_truncated = partial;
+    while results.len() < pages.min(15 - sitemap_requests) as usize {
         let Some((url, level, parent)) = queue.pop_front() else { break };
-        if !robotstxt::DefaultMatcher::default().one_agent_allowed_by_robots(&robots, "Cluaiz", url.as_str()) {
+        if !sitemap::allowed(&robots, &url) {
             if level == 0 { return Err(error("Seed disallowed by robots.txt")); }
             blocked += 1;
             continue;
@@ -56,7 +83,7 @@ pub fn run(http: &mut dyn Http, args: &Value) -> Result<Value, Value> {
                 let body = answer["body"].as_str().unwrap_or("");
                 let mut clipped = false;
                 if level < depth {
-                    let (links, cut) = discovery::links(&url, body, |target| paths.allows(target))?;
+                    let (links, cut) = discovery::links(&url, body, |target| paths.allows(target) && !maps.contains(target))?;
                     clipped = cut;
                     for link in links {
                         if seen.len() >= 128 { clipped = true; break; }
@@ -83,6 +110,10 @@ pub fn run(http: &mut dyn Http, args: &Value) -> Result<Value, Value> {
     let pending = queue.len();
     let mut continuation = frontier::save(&seed,depth,seen,queue);
     if pending > 0 { continuation["scope"] = scope; }
+    if pending > 0 && !maps.is_empty() {
+        continuation["maps"] = json!(maps.iter().map(Url::as_str).collect::<Vec<_>>());
+    }
     Ok(json!({"status":if failed>0 && failed == results.len() {"error"} else if failed>0 || partial || pending>0 {"partial"} else {"success"},
+        "sitemap_requests":sitemap_requests,"sitemap_truncated":sitemap_truncated,
         "pages":results,"failed":failed,"blocked":blocked,"pending":pending,"continuation":continuation}))
 }

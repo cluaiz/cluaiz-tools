@@ -176,3 +176,12 @@ Use 1 to 32 paths per list. Each matches the exact URL path or its descendants.
 For example, /docs includes /docs?page=2 and /docs/start but skips /docstore.
 Exclusions win. Matching uses the serialized path, including percent escapes.
 These filters guide discovery. They do not control access on the server.
+
+Pass sitemap_url for an HTTPS XML sitemap on the seed origin at depth 1 or more.
+Repeat it on resume. The first batch checks robots and reads the map once.
+An index can supply up to three child maps. Use plain XML up to 512 KiB each.
+Each map request reduces the 15 page slots by one. The seed is the traversal
+parent for map entries at depth 1, even when the seed has no link to them.
+Exclusions apply to maps and pages. Includes apply to discovered pages.
+Check sitemap_requests and sitemap_truncated. If clipped, run narrower crawls
+or submit child maps separately. Resume continues from the saved queue without rereading the sitemap.
