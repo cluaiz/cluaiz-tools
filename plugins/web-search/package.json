@@ -148,6 +148,8 @@
       "parameters": {
         "type": "object",
         "properties": {
+          "include_paths": {"type":"array","items":{"type":"string"},"description":"1 to 32 path prefixes for discovered pages. Includes do not restrict the seed."},
+          "exclude_paths": {"type":"array","items":{"type":"string"},"description":"1 to 32 path prefixes to skip. Exclusions win, including for the seed."},
           "continuation": {"type":"object","description":"Pass the previous result's complete continuation with the same seed and depth."},
           "crawl_url": {"type":"string","description":"Absolute HTTPS seed URL"},
           "depth": {"type":"integer","minimum":0,"maximum":10,"description":"Seed is depth zero. Default 1."},
@@ -158,8 +160,19 @@
       }
     }
   ],
-  "latest_version": "1.2.0",
+  "latest_version": "1.3.0",
   "versions": {
+    "1.3.0": {
+      "updated_at": "2026-12-20T09:59:26Z",
+      "builds_os": [
+        "wasm"
+      ],
+      "files": {
+        "readme": "README.md",
+        "skill": "SKILL.md",
+        "icon": "assets/icon.svg"
+      }
+    },
     "1.2.0": {
       "updated_at": "2026-12-20T09:34:19Z",
       "builds_os": [

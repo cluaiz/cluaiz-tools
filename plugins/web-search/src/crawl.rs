@@ -28,7 +28,16 @@ pub fn run(http: &mut dyn Http, args: &Value) -> Result<Value, Value> {
     let depth = limit(args, "depth", 1, 0, 10)?;
     let pages = limit(args, "max_pages", 4, 1, 15)?;
     let chars = limit(args, "max_chars", 1000, 1, 3000)?;
+    let paths = crate::paths::Paths::parse(args, &seed)?;
+    let scope = if args.get("include_paths").is_some() || args.get("exclude_paths").is_some() {
+        json!([args["include_paths"], args["exclude_paths"]])
+    } else { Value::Null };
     let (mut seen, mut queue) = frontier::restore(&seed, depth, args.get("continuation"))?;
+    if let Some(state) = args.get("continuation") {
+        if state["scope"] != scope || queue.iter().any(|(url, _, _)| !paths.allows(url)) {
+            return Err(error("Continuation does not match crawl paths"));
+        }
+    }
     let robots = rules(http, &seed)?;
     let mut results = Vec::new();
     let mut blocked = 0;
@@ -47,7 +56,7 @@ pub fn run(http: &mut dyn Http, args: &Value) -> Result<Value, Value> {
                 let body = answer["body"].as_str().unwrap_or("");
                 let mut clipped = false;
                 if level < depth {
-                    let (links, cut) = discovery::links(&url, body)?;
+                    let (links, cut) = discovery::links(&url, body, |target| paths.allows(target))?;
                     clipped = cut;
                     for link in links {
                         if seen.len() >= 128 { clipped = true; break; }
@@ -72,7 +81,8 @@ pub fn run(http: &mut dyn Http, args: &Value) -> Result<Value, Value> {
         results.push(row);
     }
     let pending = queue.len();
-    let continuation = frontier::save(&seed,depth,seen,queue);
+    let mut continuation = frontier::save(&seed,depth,seen,queue);
+    if pending > 0 { continuation["scope"] = scope; }
     Ok(json!({"status":if failed>0 && failed == results.len() {"error"} else if failed>0 || partial || pending>0 {"partial"} else {"success"},
         "pages":results,"failed":failed,"blocked":blocked,"pending":pending,"continuation":continuation}))
 }

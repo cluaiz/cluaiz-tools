@@ -169,3 +169,10 @@ as caller-owned input. Store it alongside earlier results and combine all batch
 errors and truncation flags. Use the full tool response rather than asking a
 model to transcribe the queue. Resume does not retry failed pages automatically.
 Run cargo test crawl_resume for a 100-link frontier and a policy change.
+
+Use include_paths and exclude_paths for discovered pages. Repeat them on resume.
+The seed may sit outside include_paths. Excluding the seed stops the call.
+Use 1 to 32 paths per list. Each matches the exact URL path or its descendants.
+For example, /docs includes /docs?page=2 and /docs/start but skips /docstore.
+Exclusions win. Matching uses the serialized path, including percent escapes.
+These filters guide discovery. They do not control access on the server.

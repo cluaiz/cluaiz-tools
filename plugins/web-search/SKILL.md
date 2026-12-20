@@ -38,3 +38,10 @@ Start with depth 1. Cite only successful pages. Report partial coverage and bloc
 pages. Do not work around robots refusals or claim a snippet covers the full page.
 Use the full continuation from the last batch with the same crawl_url and depth.
 Stop on null. Do not rebuild the queue from memory or retry blocked pages.
+
+Use include_paths and exclude_paths for discovered pages. Repeat them on resume.
+The seed may sit outside include_paths. Excluding the seed stops the call.
+Use 1 to 32 paths per list. Each matches the exact URL path or its descendants.
+For example, /docs includes /docs?page=2 and /docs/start but skips /docstore.
+Exclusions win. Matching uses the serialized path, including percent escapes.
+These filters guide discovery. They do not control access on the server.

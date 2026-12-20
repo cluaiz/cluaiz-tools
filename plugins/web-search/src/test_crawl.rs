@@ -120,3 +120,82 @@ fn crawl_resume_preserves_more_than_eight_links() {
     );
     assert_eq!(r["continuation"]["pending"].as_array().unwrap().len(), 100);
 }
+
+#[test]
+fn crawl_path_scope_covers_resume_and_exclusion() {
+    let mut args = json!({"crawl_url":"https://site.test/","depth":2,"max_pages":1,
+        "include_paths":["/a/","/b","/c"],"exclude_paths":["/b"]});
+    let (first, _) = site(args.clone(), "");
+    assert_eq!(first["pending"], 1);
+    args["continuation"] = first["continuation"].clone();
+    args["max_pages"] = json!(5);
+    let (rest, calls) = site(args.clone(), "");
+    assert_eq!(rest["status"], "success");
+    assert_eq!(
+        calls,
+        [
+            "https://site.test/robots.txt",
+            "https://site.test/a",
+            "https://site.test/c?page=2"
+        ]
+    );
+    let mut changed = args.clone();
+    changed["include_paths"] = json!(["/"]);
+    args["continuation"]["pending"][0]["url"] = json!("https://site.test/b");
+    for input in [changed, args] {
+        let (result, calls) = site(input, "");
+        assert_eq!(result["status"], "error");
+        assert!(calls.is_empty());
+    }
+}
+
+#[test]
+fn crawl_bad_paths_stop_before_network() {
+    for bad in [
+        json!("/"),
+        json!(null),
+        json!([]),
+        json!(["/"]),
+        json!(["//evil"]),
+        json!(["/a/../b"]),
+        json!(["/a?q"]),
+        json!([1]),
+        json!(vec!["/x"; 33]),
+    ] {
+        let (result, calls) = site(
+            json!({"crawl_url":"https://site.test/","exclude_paths":bad}),
+            "",
+        );
+        assert_eq!(result["status"], "error");
+        assert!(calls.is_empty());
+    }
+}
+
+#[test]
+fn crawl_segment_boundary() {
+    let url = url::Url::parse("https://site.test/").unwrap();
+    let paths = crate::paths::Paths::parse(&json!({"include_paths":["/docs"]}), &url).unwrap();
+    assert!(!paths.allows(&url.join("/docstore").unwrap()));
+    assert!(paths.allows(&url.join("/docs/start").unwrap()));
+}
+
+#[test]
+fn crawl_ignored_links_do_not_spend_link_budget() {
+    let mut body: String = (0..100).map(|i| format!("<a href='/{i}'>go</a>")).collect();
+    body.push_str("<a href='/docs'>docs</a>");
+    let mut host = Fake::new(
+        |r| json!({"status":200,"body":if r["url"].as_str().unwrap().ends_with("robots.txt"){""}else{&body},"final_url":r["url"],"content_type":"text/html","truncated":false}),
+    );
+    let result = handle(br#"{"crawl_url":"https://site.test/","include_paths":["/docs"]}"#, &mut host);
+    assert_eq!(result["status"], "success");
+    assert_eq!(host.calls.len(), 3);
+    assert_eq!(host.calls[2], "https://site.test/docs");
+}
+
+#[test]
+fn crawl_no_filters_need_no_scope() {
+    let mut args = json!({"crawl_url":"https://site.test/","max_pages":1});
+    args["continuation"] = site(args.clone(), "").0["continuation"].clone();
+    args["continuation"].as_object_mut().unwrap().remove("scope");
+    assert_eq!(site(args,"").0["pages"][0]["url"], "https://site.test/a");
+}

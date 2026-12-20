@@ -38,7 +38,7 @@ pub fn page(http: &mut dyn Http, url: &Url, single: bool) -> Result<Value, Value
     Ok(answer)
 }
 
-pub fn links(url: &Url, body: &str) -> Result<(Vec<Value>, bool), Value> {
+pub fn links(url: &Url, body: &str, allow: impl Fn(&Url) -> bool) -> Result<(Vec<Value>, bool), Value> {
     let doc = Html::parse_document(body);
     let css = |s| Selector::parse(s).map_err(|_| error("Link selector failed"));
     let base = doc.select(&css("base[href]")?).next()
@@ -51,7 +51,7 @@ pub fn links(url: &Url, body: &str) -> Result<(Vec<Value>, bool), Value> {
         if raw.len() > 2048 || raw.trim().is_empty() { continue; }
         let Ok(mut target) = base.join(raw) else { continue };
         target.set_fragment(None);
-        if !valid(&target) || target.origin() != url.origin() || !seen.insert(target.clone()) { continue; }
+        if !valid(&target) || target.origin() != url.origin() || !allow(&target) || !seen.insert(target.clone()) { continue; }
         let label: String = node.text().take(32).flat_map(|s| s.chars()).take(120).collect();
         let size = target.as_str().len() + label.len();
         if output.len() >= 100 || size > remaining { return Ok((output, true)); }
@@ -64,7 +64,7 @@ pub fn links(url: &Url, body: &str) -> Result<(Vec<Value>, bool), Value> {
 pub fn discover(http: &mut dyn Http, input: &Value) -> Result<Value, Value> {
     let url = seed(input)?;
     let answer = page(http, &url, false)?;
-    let (links, cut) = links(&url, answer["body"].as_str().unwrap_or(""))?;
+    let (links, cut) = links(&url, answer["body"].as_str().unwrap_or(""), |_| true)?;
     Ok(json!({"status":"success","url":url.as_str(),"links":links,
         "source_truncated":answer["truncated"] == true,"output_truncated":cut}))
 }

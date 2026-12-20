@@ -10,6 +10,7 @@ mod fetch;
 mod frontier;
 mod host;
 mod html;
+mod paths;
 mod search;
 mod selection;
 
