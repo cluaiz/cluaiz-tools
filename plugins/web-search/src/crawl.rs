@@ -1,6 +1,6 @@
 use crate::{discovery, error, host::Http, html};
 use serde_json::{json, Value};
-use std::collections::{HashSet, VecDeque};
+use crate::frontier;
 use url::Url;
 
 fn limit(args: &Value, name: &str, default: u64, min: u64, max: u64) -> Result<u64, Value> {
@@ -28,9 +28,8 @@ pub fn run(http: &mut dyn Http, args: &Value) -> Result<Value, Value> {
     let depth = limit(args, "depth", 1, 0, 10)?;
     let pages = limit(args, "max_pages", 4, 1, 15)?;
     let chars = limit(args, "max_chars", 1000, 1, 3000)?;
+    let (mut seen, mut queue) = frontier::restore(&seed, depth, args.get("continuation"))?;
     let robots = rules(http, &seed)?;
-    let mut seen = HashSet::from([seed.clone()]);
-    let mut queue = VecDeque::from([(seed, 0, None::<String>)]);
     let mut results = Vec::new();
     let mut blocked = 0;
     let mut partial = false;
@@ -73,8 +72,7 @@ pub fn run(http: &mut dyn Http, args: &Value) -> Result<Value, Value> {
         results.push(row);
     }
     let pending = queue.len();
-    let next: Vec<_> = queue.into_iter().map(|(url,level,parent)|
-        json!({"url":url.as_str(),"depth":level,"parent":parent})).collect();
-    Ok(json!({"status":if failed == results.len() {"error"} else if failed>0 || partial || pending>0 {"partial"} else {"success"},
-        "pages":results,"failed":failed,"blocked":blocked,"pending":pending,"next_candidates":next}))
+    let continuation = frontier::save(&seed,depth,seen,queue);
+    Ok(json!({"status":if failed>0 && failed == results.len() {"error"} else if failed>0 || partial || pending>0 {"partial"} else {"success"},
+        "pages":results,"failed":failed,"blocked":blocked,"pending":pending,"continuation":continuation}))
 }

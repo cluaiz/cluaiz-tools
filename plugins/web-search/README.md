@@ -159,3 +159,13 @@ Check pages, failed, blocked and pending. Partial results can include failed req
 an incomplete source, a link cap or pages left in the queue. Up to 128 distinct
 URLs enter the crawl. The 512 KiB per response cap applies to discovery too.
 Run cargo test crawl for depth, robot exclusions, duplicate links and bad budgets.
+
+### Continue a crawl
+
+Pass the complete continuation object back with the same crawl_url and depth.
+A null continuation ends traversal. Each batch rechecks robots rules, keeps the
+original parent for each pending URL and skips visited pages. Treat the state
+as caller-owned input. Store it alongside earlier results and combine all batch
+errors and truncation flags. Use the full tool response rather than asking a
+model to transcribe the queue. Resume does not retry failed pages automatically.
+Run cargo test crawl_resume for a 100-link frontier and a policy change.

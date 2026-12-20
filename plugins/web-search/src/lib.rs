@@ -7,6 +7,7 @@
 mod crawl;
 mod discovery;
 mod fetch;
+mod frontier;
 mod host;
 mod html;
 mod search;

@@ -36,3 +36,5 @@ Use web_discover with discover_url to locate candidate pages. Check the destinat
 Use web_crawl with crawl_url when the question requires several linked pages.
 Start with depth 1. Cite only successful pages. Report partial coverage and blocked
 pages. Do not work around robots refusals or claim a snippet covers the full page.
+Use the full continuation from the last batch with the same crawl_url and depth.
+Stop on null. Do not rebuild the queue from memory or retry blocked pages.

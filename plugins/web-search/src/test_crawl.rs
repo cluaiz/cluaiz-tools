@@ -82,3 +82,41 @@ fn crawl_fails_closed_on_missing_policy_or_bad_arguments() {
         assert!(calls.is_empty());
     }
 }
+
+#[test]
+fn crawl_resume_keeps_history_and_rechecks_rules() {
+    let mut args = json!({"crawl_url":"https://site.test/","depth":2,"max_pages":1});
+    let (first, _) = site(args.clone(), "");
+    args["continuation"] = first["continuation"].clone();
+    args["max_pages"] = json!(10);
+    let (rest, calls) = site(args.clone(), "User-agent: *\nDisallow: /hidden");
+    assert_eq!(rest["blocked"], 1);
+    assert_eq!(
+        calls,
+        [
+            "https://site.test/robots.txt",
+            "https://site.test/a",
+            "https://site.test/b",
+            "https://site.test/c?page=2"
+        ]
+    );
+    assert_eq!(rest["pages"][2]["parent"], "https://site.test/a");
+    assert!(rest["continuation"].is_null());
+    args["continuation"]["pending"][0]["url"] = json!("https://foreign.test/x");
+    let (denied, calls) = site(args, "");
+    assert_eq!(denied["status"], "error");
+    assert!(calls.is_empty());
+}
+
+#[test]
+fn crawl_resume_preserves_more_than_eight_links() {
+    let body: String = (0..100).map(|i| format!("<a href='/{i}'>go</a>")).collect();
+    let mut host = Fake::new(
+        |r| json!({"status":200,"body":if r["url"].as_str().unwrap().ends_with("robots.txt"){""}else{&body},"final_url":r["url"],"content_type":"text/html","truncated":false}),
+    );
+    let r = handle(
+        br#"{"crawl_url":"https://site.test/","max_pages":1}"#,
+        &mut host,
+    );
+    assert_eq!(r["continuation"]["pending"].as_array().unwrap().len(), 100);
+}

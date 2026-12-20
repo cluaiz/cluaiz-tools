@@ -148,6 +148,7 @@
       "parameters": {
         "type": "object",
         "properties": {
+          "continuation": {"type":"object","description":"Pass the previous result's complete continuation with the same seed and depth."},
           "crawl_url": {"type":"string","description":"Absolute HTTPS seed URL"},
           "depth": {"type":"integer","minimum":0,"maximum":10,"description":"Seed is depth zero. Default 1."},
           "max_pages": {"type":"integer","minimum":1,"maximum":15,"description":"Page attempts including the seed. Default 4."},
