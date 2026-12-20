@@ -4,6 +4,34 @@ use url::Url;
 #[cfg(test)]
 mod test_http;
 
+#[cfg(target_arch = "wasm32")]
+mod host;
+
+#[cfg(target_arch = "wasm32")]
+#[no_mangle]
+pub extern "C" fn allocate(len: u32) -> *mut u8 {
+    let mut buffer = Vec::<u8>::with_capacity(len as usize);
+    let start = buffer.as_mut_ptr();
+    core::mem::forget(buffer);
+    start
+}
+
+/// # Safety
+/// The Engine passes an input it wrote through `allocate`.
+#[cfg(target_arch = "wasm32")]
+#[no_mangle]
+pub unsafe extern "C" fn execute_cel(start: *const u8, len: u32) -> u64 {
+    let input = if len > 0 && !start.is_null() {
+        core::slice::from_raw_parts(start, len as usize)
+    } else {
+        &[]
+    };
+    let answer = handle(input, host::send).to_string().into_bytes();
+    let (at, length) = (answer.as_ptr() as u64, answer.len() as u64);
+    core::mem::forget(answer);
+    (at << 32) | length
+}
+
 pub fn handle(input: &[u8], send: impl FnOnce(&Value) -> Value) -> Value {
     let Ok(args) = serde_json::from_slice::<Value>(input) else {
         return json!({"status":"error","code":"invalid_json"});
@@ -17,7 +45,7 @@ pub fn handle(input: &[u8], send: impl FnOnce(&Value) -> Value) -> Value {
         return json!({"status":"error","code":reply["code"],"message":"HTTP request failed"});
     };
     let mime = reply["content_type"].as_str().unwrap_or("").split(';').next().unwrap_or("").trim().to_ascii_lowercase();
-    let truncated = reply["truncated"] != false;
+    let truncated = status == 206 || reply["truncated"] != false;
     let empty = request["method"] == "HEAD" || matches!(status, 204 | 205 | 304);
     let mut out = json!({"status":"response","http_status":status,"content_type":mime,
         "truncated":truncated,"headers":{}});

@@ -80,6 +80,11 @@ fn never_expose_a_partial_json_value() {
     );
     assert!(truncated.get("json").is_none());
     assert_eq!(truncated["truncated"], true);
+    let partial = invoke(args.clone(), json!({"status":206,"content_type":"text/plain",
+                                              "body":"prefix","truncated":false}));
+    assert_eq!(partial["http_status"], 206);
+    assert_eq!(partial["truncated"], true);
+    assert!(partial.get("text").is_none());
     for (mime, problem) in [
         ("application/json", "invalid_json"),
         ("image/png", "unsupported_content_type"),

@@ -2,6 +2,10 @@
   "category": "plugins",
   "name": "Cluaiz Plugins",
   "items": {
+    "http-request": {
+      "type": "local",
+      "path": "http-request/package.json"
+    },
     "math": {
       "type": "local",
       "path": "math/package.json"

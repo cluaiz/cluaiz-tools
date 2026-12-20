@@ -19,7 +19,7 @@ Use public data only. Arguments can appear in tool history.
 
 Inspect status before using a result. An HTTP error is still a response.
 Check http_status, truncated and body_error before reading json or text.
-The plugin omits partial bodies so a cut value cannot look complete.
+The plugin omits HTTP 206 bodies and data cut by max_bytes so a partial value cannot look complete.
 Choose a smaller page or increase max_bytes from 16384 up to 65536.
 The request timeout defaults to 10000 ms and can be set from 1 to 20000 ms.
 
