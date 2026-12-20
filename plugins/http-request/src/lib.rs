@@ -1,0 +1,94 @@
+use serde_json::{json, Value};
+use url::Url;
+
+#[cfg(test)]
+mod test_http;
+
+pub fn handle(input: &[u8], send: impl FnOnce(&Value) -> Value) -> Value {
+    let Ok(args) = serde_json::from_slice::<Value>(input) else {
+        return json!({"status":"error","code":"invalid_json"});
+    };
+    let request = match prepare(&args) {
+        Ok(r) => r,
+        Err(reason) => return json!({"status":"error","code":"bad_request","message":reason}),
+    };
+    let reply = send(&request);
+    let Some(status) = reply["status"].as_u64() else {
+        return json!({"status":"error","code":reply["code"],"message":"HTTP request failed"});
+    };
+    let mime = reply["content_type"].as_str().unwrap_or("").split(';').next().unwrap_or("").trim().to_ascii_lowercase();
+    let truncated = reply["truncated"] != false;
+    let empty = request["method"] == "HEAD" || matches!(status, 204 | 205 | 304);
+    let mut out = json!({"status":"response","http_status":status,"content_type":mime,
+        "truncated":truncated,"headers":{}});
+    for key in ["etag","last_modified","retry_after","allow"] {
+        if let Some(value) = reply[key].as_str() { out["headers"][key] = json!(value); }
+    }
+    if empty || truncated { return out; }
+    let body = reply["body"].as_str().unwrap_or("");
+    if mime == "application/json" || mime.ends_with("+json") {
+        match serde_json::from_str::<Value>(body) {
+            Ok(v) => out["json"] = v,
+            Err(_) => out["body_error"] = json!("invalid_json"),
+        }
+    } else if mime.starts_with("text/") {
+        out["text"] = json!(body);
+    } else if !body.is_empty() {
+        out["body_error"] = json!("unsupported_content_type");
+    }
+    out
+}
+
+fn prepare(args: &Value) -> Result<Value, &'static str> {
+    let fields = args.as_object().ok_or("Expected an object")?;
+    if fields.keys().any(|k| !matches!(k.as_str(), "url" | "method" | "query" | "headers" | "timeout_ms" | "max_bytes")) {
+        return Err("Unknown field, use a public read without credentials or body");
+    }
+    let method = match args.get("method") {
+        None => "GET",
+        Some(m) => m.as_str().ok_or("Expected a method")?,
+    };
+    let verb = match method {
+        "GET" => "GET_NO_REDIRECT",
+        "HEAD" | "OPTIONS" => method,
+        _ => return Err("Use GET, HEAD or OPTIONS"),
+    };
+    let raw = args["url"].as_str().ok_or("Missing URL")?;
+    let mut url = Url::parse(raw).map_err(|_| "Invalid URL")?;
+    if url.scheme() != "https" || !url.username().is_empty() || url.password().is_some()
+        || url.fragment().is_some() || raw.contains("{{") || raw.len() > 4096 {
+        return Err("Use an HTTPS URL without credentials, templates or fragments");
+    }
+    if let Some(query) = args.get("query") {
+        for pair in query.as_array().filter(|a| a.len() <= 64).ok_or("Expected up to 64 query pairs")? {
+            let pair = pair.as_array().filter(|a| a.len()==2).ok_or("Expected a name and value")?;
+            let key = pair[0].as_str().filter(|k| !k.is_empty()).ok_or("Missing query name")?;
+            let value = pair[1].as_str().ok_or("Query values must be strings")?;
+            url.query_pairs_mut().append_pair(key, value);
+        }
+    }
+    if url.as_str().len()>4096 || url.query_pairs().any(|(k,_)| matches!(
+        k.to_ascii_lowercase().replace('-', "_").as_str(),
+        "key" | "api_key" | "apikey" | "token" | "access_token" | "password" | "authorization" | "secret" | "signature"
+    )) { return Err("Keep URLs within 4096 bytes and omit credentials"); }
+    let mut headers = json!({});
+    if let Some(values) = args.get("headers") {
+        for (key,value) in values.as_object().ok_or("Expected header object")? {
+            let key = key.to_ascii_lowercase();
+            if !matches!(key.as_str(),"accept"|"accept-language"|"if-none-match"|"if-modified-since")
+                || headers.get(&key).is_some() { return Err("Unsupported or duplicate header"); }
+            let text = value.as_str().ok_or("Expected header text")?;
+            if text.len()>512 || text.contains("{{") || !text.bytes().all(|b| (32..127).contains(&b)) {
+                return Err("Invalid header value");
+            }
+            headers[key] = json!(text);
+        }
+    }
+    let mut req = json!({"method":verb,"url":url.as_str(),"headers":headers});
+    for (key,default,max) in [("timeout_ms",10000u64,20000u64),("max_bytes",16384,65536)] {
+        let n = args.get(key).map_or(Some(default), Value::as_u64)
+            .filter(|n| (1..=max).contains(n)).ok_or("Invalid timeout_ms or max_bytes")?;
+        req[key] = json!(n);
+    }
+    Ok(req)
+}
