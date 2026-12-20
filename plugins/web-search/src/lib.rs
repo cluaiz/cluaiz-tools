@@ -4,6 +4,7 @@
 //! The Engine passes only the arguments, so the arguments decide the function:
 //! `{"query": ...}` is `web_search` and `{"url": ...}` is `web_fetch`.
 
+mod crawl;
 mod discovery;
 mod fetch;
 mod host;
@@ -41,6 +42,12 @@ fn handle(input: &[u8], http: &mut dyn Http) -> Value {
     let Ok(args) = serde_json::from_slice::<Value>(input) else {
         return error("The input must be JSON with a \"query\" or a \"url\"");
     };
+    if args.get("crawl_url").is_some() {
+        if ["query", "url", "discover_url"].iter().any(|k| args.get(*k).is_some()) {
+            return error("Use one web operation at a time");
+        }
+        return crawl::run(http, &args).unwrap_or_else(|e| e);
+    }
     if let Some(value) = args.get("discover_url") {
         if args.get("url").is_some() || args.get("query").is_some() {
             return error("Use one web operation at a time");
@@ -92,3 +99,5 @@ mod test_selection;
 
 #[cfg(test)]
 mod test_discovery;
+#[cfg(test)]
+mod test_crawl;

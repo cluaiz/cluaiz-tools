@@ -144,3 +144,18 @@ Use the tool result when duplicate counts matter. Repeat with cargo test --locke
 | --- | --- |
 | Model transcription | Compare every returned href in order, including duplicates. |
 | Dynamic pages | Check browser extraction after navigation separately. |
+
+## Bounded crawl
+
+Use web_crawl with crawl_url (absolute HTTPS), depth (0 to 10, default 1), max_pages
+(1 to 15, default 4) and max_chars (1 to 3000 per page, default 1000).
+Depth zero reads the seed. The crawler visits same-origin links in breadth-first
+order, removes fragments and checks robots.txt for Cluaiz before fetching.
+A missing policy (404 or 410) allows reading. Unavailable or truncated policies
+stop the call. The host must support GET_NO_REDIRECT. Older hosts refuse the call.
+A redirect is an error. Choose the final URL explicitly after checking it.
+
+Check pages, failed, blocked and pending. Partial results can include failed requests,
+an incomplete source, a link cap or pages left in the queue. Up to 128 distinct
+URLs enter the crawl. The 512 KiB per response cap applies to discovery too.
+Run cargo test crawl for depth, robot exclusions, duplicate links and bad budgets.

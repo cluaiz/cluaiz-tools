@@ -141,6 +141,20 @@
           "discover_url"
         ]
       }
+    },
+    {
+      "name": "web_crawl",
+      "description": "Read a bounded batch of same-origin static HTML pages. Check status, limits and errors before citing results.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "crawl_url": {"type":"string","description":"Absolute HTTPS seed URL"},
+          "depth": {"type":"integer","minimum":0,"maximum":10,"description":"Seed is depth zero. Default 1."},
+          "max_pages": {"type":"integer","minimum":1,"maximum":15,"description":"Page attempts including the seed. Default 4."},
+          "max_chars": {"type":"integer","minimum":1,"maximum":3000,"description":"Text characters per page. Default 1000."}
+        },
+        "required": ["crawl_url"]
+      }
     }
   ],
   "latest_version": "1.2.0",

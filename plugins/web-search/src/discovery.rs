@@ -16,8 +16,8 @@ fn valid(url: &Url) -> bool {
         && url.as_str().len() <= 2048 && !url.as_str().contains("{{")
 }
 
-pub fn request(http: &mut dyn Http, url: &Url) -> Result<Value, Value> {
-    let answer = http.fetch(&json!({"url":url.as_str(),"max_bytes":524288}));
+pub fn request(http: &mut dyn Http, url: &Url, single: bool) -> Result<Value, Value> {
+    let answer = http.fetch(&json!({"url":url.as_str(),"max_bytes":524288,"method":if single {"GET_NO_REDIRECT"} else {"GET"}}));
     if let Some(message) = answer["error"].as_str() { return Err(error(message)); }
     if answer["final_url"].as_str() != Some(url.as_str()) {
         return Err(error("Redirected response discarded. Use the destination as a new seed."));
@@ -25,8 +25,8 @@ pub fn request(http: &mut dyn Http, url: &Url) -> Result<Value, Value> {
     Ok(answer)
 }
 
-pub fn page(http: &mut dyn Http, url: &Url) -> Result<Value, Value> {
-    let answer = request(http, url)?;
+pub fn page(http: &mut dyn Http, url: &Url, single: bool) -> Result<Value, Value> {
+    let answer = request(http, url, single)?;
     let status = answer["status"].as_u64().unwrap_or(0);
     if !(200..300).contains(&status) {
         return Err(json!({"status":"error","http_status":status,"message":"Page request failed"}));
@@ -63,7 +63,7 @@ pub fn links(url: &Url, body: &str) -> Result<(Vec<Value>, bool), Value> {
 
 pub fn discover(http: &mut dyn Http, input: &Value) -> Result<Value, Value> {
     let url = seed(input)?;
-    let answer = page(http, &url)?;
+    let answer = page(http, &url, false)?;
     let (links, cut) = links(&url, answer["body"].as_str().unwrap_or(""))?;
     Ok(json!({"status":"success","url":url.as_str(),"links":links,
         "source_truncated":answer["truncated"] == true,"output_truncated":cut}))
