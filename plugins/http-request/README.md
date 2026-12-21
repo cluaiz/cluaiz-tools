@@ -4,7 +4,7 @@ Read HTTPS endpoints. For an authenticated call, pass a saved connection name
 such as connection:shop:orders. The owner sets it in tools.set_settings for
 the active project. The host checks the origin and method and sends a bearer
 token or X-API-Key only after approval. GET returns a JSON value or text. HEAD reads
-metadata and OPTIONS can report allowed methods. Each call visits one URL.
+metadata and OPTIONS can report allowed methods. A single read visits one URL. Pagination reserves one query pair, leaving 63 for the caller.
 The host checks network permissions and refuses redirects and private addresses.
 
 ```mermaid
@@ -37,6 +37,16 @@ Use If-Match for version checks or Idempotency-Key where the service supports it
 Never retry a write after an uncertain result without checking the service first.
 The Engine constructs the HTTP request. The module receives only the operation
 and method. On older hosts a write is rejected before any request.
+
+## Numbered pages
+
+For public GET endpoints, set pagination to an object with parameter, first and
+pages. For example, parameter page, first 1 and pages 3 makes at most three
+requests. Do not also include that parameter in the URL or query pairs.
+The result keeps every page response and next_page. An HTTP error, partial
+body or invalid JSON stops the batch and returns status partial with the failed
+page as next_page. Let the caller decide whether to resume. The plugin does
+not sleep or retry. The host's total deadline still applies.
 
 ## Pending
 

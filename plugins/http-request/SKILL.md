@@ -8,6 +8,7 @@ description: "Use when a public HTTPS API offers JSON, plain text or metadata."
 Use http_request to read a public HTTPS API. Send only public input.
 Use a saved connection:PROJECT_ID:NAME reference only when the owner supplied that name.
 Keep credentials, cookies, signed links and personal data out of arguments.
+To read up to eight numbered pages, set pagination with parameter, first and pages. Stop on partial and check the failed response before resuming.
 Use GET for a page of JSON, HEAD for metadata and OPTIONS for an Allow header.
 
 For example, to ask for page 2 and two tags use the following arguments.

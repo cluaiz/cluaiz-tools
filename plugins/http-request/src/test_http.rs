@@ -1,7 +1,7 @@
 use super::*;
 
 fn invoke(args: Value, response: Value) -> Value {
-    handle(args.to_string().as_bytes(), |_| response)
+    handle(args.to_string().as_bytes(), |_| response.clone())
 }
 
 #[test]
@@ -126,4 +126,40 @@ fn protected_execution_only_asks_for_a_host_grant() {
     assert_eq!(result["code"],"approval_required");
     let result = invoke(args,json!({"status":201,"content_type":"application/json","body":"true","truncated":false}));
     assert_eq!(result["json"], true);
+}
+
+#[test]
+fn numbered_pages_stop_on_failure_without_repeating_a_call() {
+    let input=json!({"url":"https://site.test/","pagination":{"parameter":"page","first":2,"pages":3}});
+    let mut urls=Vec::new();
+    let out=handle(input.to_string().as_bytes(),|req| {
+        urls.push(req["url"].as_str().unwrap().to_owned());
+        json!({"status":if urls.len()==2 {429} else {200},"body":"{}","content_type":"application/json","truncated":false})
+    });
+    assert_eq!(urls,vec!["https://site.test/?page=2","https://site.test/?page=3"]);
+    assert_eq!(out["status"],"partial");
+    assert_eq!(out["next_page"],3);
+    for extra in [json!({"connection":"x"}),json!({"method":"POST"}),json!({"url":"https://site.test/?page=7"})] {
+        let mut bad=input.clone();
+        bad.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        assert_eq!(handle(bad.to_string().as_bytes(),|_|panic!("no network"))["code"],"bad_request");
+    }
+}
+
+#[test]
+fn a_later_oversized_url_prevents_the_entire_batch() {
+    let base="https://site.test/";
+    let input=json!({"url":format!("{base}{}", "a".repeat(4089-base.len())),
+        "pagination":{"parameter":"page","first":9,"pages":2}});
+    let answer=handle(input.to_string().as_bytes(), |_| panic!("page 9 must not be sent"));
+    assert_eq!(answer["code"],"bad_request");
+}
+
+#[test]
+fn numbered_pages_return_the_next_number_after_a_full_batch() {
+    let input=json!({"url":"https://site.test","pagination":{"parameter":"page","first":0,"pages":2}});
+    let out=invoke(input,json!({"status":200,"body":"[]","content_type":"application/json","truncated":false}));
+    assert_eq!(out["pages"].as_array().unwrap().len(),2);
+    assert_eq!(out["next_page"],2);
+    assert_eq!(out["status"],"success");
 }

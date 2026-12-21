@@ -32,7 +32,50 @@ pub unsafe extern "C" fn execute_cel(start: *const u8, len: u32) -> u64 {
     (at << 32) | length
 }
 
-pub fn handle(input: &[u8], send: impl FnOnce(&Value) -> Value) -> Value {
+pub fn handle(input: &[u8], mut send: impl FnMut(&Value) -> Value) -> Value {
+    if let Ok(args) = serde_json::from_slice::<Value>(input) {
+        if args.get("pagination").is_some() { return pagination(&args, &mut send); }
+    }
+    single(input, &mut send)
+}
+
+fn pagination(args: &Value, send: &mut impl FnMut(&Value) -> Value) -> Value {
+    let invalid = || json!({"status":"error","code":"bad_request","message":"Use numbered public GET pages, 1 to 8 calls"});
+    let p=&args["pagination"];
+    let Some(map)=p.as_object() else { return invalid() };
+    if map.keys().any(|k| !matches!(k.as_str(),"parameter"|"first"|"pages"))
+        || args.get("connection").is_some() || args.get("operation").is_some()
+        || args.get("method").is_some_and(|v| v!="GET") { return invalid(); }
+    let Some(parameter)=p["parameter"].as_str().filter(|s| !s.is_empty() && s.len()<=64) else { return invalid() };
+    let Some(first)=p["first"].as_u64() else { return invalid() };
+    let Some(count)=p["pages"].as_u64().filter(|n| (1..=8).contains(n)) else { return invalid() };
+    if first.checked_add(count).is_none() { return invalid(); }
+    let mut base=args.clone();
+    if let Some(map)=base.as_object_mut() { map.remove("pagination"); }
+    let Ok(request)=prepare(&base) else { return invalid() };
+    let Ok(url)=Url::parse(request["url"].as_str().unwrap_or("")) else { return invalid() };
+    if url.query_pairs().any(|(k,_)| k==parameter) { return invalid(); }
+    let mut inputs=Vec::new();
+    for page in first..first+count {
+        let mut input=base.clone();
+        let mut query=input["query"].as_array().cloned().unwrap_or_default();
+        query.push(json!([parameter,page.to_string()]));
+        input["query"]=json!(query);
+        if prepare(&input).is_err() { return invalid(); }
+        inputs.push((page,input));
+    }
+    let mut replies=Vec::new();
+    for (page,input) in inputs {
+        let reply=single(input.to_string().as_bytes(),send);
+        let ok=reply["status"]=="response" && reply["http_status"].as_u64().is_some_and(|n|(200..300).contains(&n))
+            && reply["truncated"]==false && reply.get("body_error").is_none();
+        replies.push(json!({"page":page,"response":reply}));
+        if !ok { return json!({"status":"partial","pages":replies,"next_page":page}); }
+    }
+    json!({"status":"success","pages":replies,"next_page":first+count})
+}
+
+fn single(input: &[u8], send: &mut impl FnMut(&Value) -> Value) -> Value {
     let Ok(args) = serde_json::from_slice::<Value>(input) else {
         return json!({"status":"error","code":"invalid_json"});
     };
