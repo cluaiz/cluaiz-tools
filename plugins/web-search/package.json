@@ -116,6 +116,8 @@
             ],
             "description": "Default text. html gives decoded source or the selected outer HTML in items."
           },
+          "fields": {"type":"object","description":"Map up to 12 field names to a descendant selector and optional attribute. Requires a row selector. Missing values are null."},
+          "exclude": {"type":"string","description":"CSS subtrees to skip when reading selected rows as text."},
           "refresh": {"type":"object","description":"Use {} for a first robots-aware read. Repeat the returned refresh object with the same URL and options. Keep the saved body on not_modified or error."},
           "max_chars": {
             "type": "integer",

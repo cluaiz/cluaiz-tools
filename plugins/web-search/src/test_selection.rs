@@ -155,3 +155,16 @@ fn only_retained_items_count_towards_view_limits() {
     let out=read(json!({"format":"images"}),"<base href='data:,bad'><base href='/good/'><img src=''><img src='x'>",false);
     assert_eq!(out["items"],json!([{"url":"https://example.org/good/x","text":""}]));
 }
+
+#[test]
+fn missing_fields_never_shift_rows_and_exclusions_remove_descendants() {
+    let page="<article><a href='a'>A</a></article><article><a href='b'>B</a><b>42<i>x</i></b></article><article class='ad'><b>5</b></article>";
+    let args=json!({"selector":"article","exclude":".ad,i","fields":{"url":{"selector":"a","attribute":"href"},"price":{"selector":"b"}}});
+    let result=read(args.clone(),page,false);
+    assert_eq!(result["items"],json!([{"url":"a","price":null},{"url":"b","price":"42"}]));
+    let mut limited=args;
+    limited["max_chars"]=json!(2);
+    let limited=read(limited,page,false);
+    assert_eq!(limited["items"],json!([]));
+    assert_eq!(limited["truncated"],true);
+}

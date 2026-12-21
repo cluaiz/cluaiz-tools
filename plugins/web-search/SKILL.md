@@ -71,3 +71,8 @@ For web_fetch, choose format links, images, metadata, ids or classes to inspect
 the page. Use markdown for basic text blocks or json for a complete JSON response.
 Use selector and attribute with text, or selector with html. Check truncated
 before relying on the whole output.
+
+Use a row selector such as article with fields such as
+{"price":{"selector":".price"},"link":{"selector":"a","attribute":"href"}}.
+Each of up to 12 fields takes the first matching descendant. An absent field is
+null. Use exclude to skip matching subtrees. A row must fit in full.

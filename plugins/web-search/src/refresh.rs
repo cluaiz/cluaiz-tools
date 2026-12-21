@@ -23,7 +23,10 @@ pub fn read(
 ) -> Result<Value, Value> {
     let url = discovery::seed(&json!(target))?;
     let state = previous.as_object().ok_or_else(|| error("refresh must be an object"))?;
-    let view = json!([args["selector"], args["attribute"], args["format"], args["max_chars"]]);
+    let mut view = json!([args["selector"], args["attribute"], args["format"], args["max_chars"]]);
+    if args.get("fields").is_some() || args.get("exclude").is_some() {
+        view=json!([view,args["fields"],args["exclude"]]);
+    }
     if !state.is_empty() && (previous["url"] != url.as_str() || previous["view"] != view) {
         return Err(error("Use refresh data from this exact URL and extraction settings"));
     }

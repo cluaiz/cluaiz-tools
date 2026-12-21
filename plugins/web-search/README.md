@@ -211,3 +211,8 @@ The markdown view returns heading, paragraph, list and preformatted blocks
 as plain Markdown with normalized whitespace. It does not preserve inline
 formatting. The json view requires a complete, valid input within max_chars.
 Run cargo test --locked for the page fixtures and query checks.
+
+Use a row selector such as article with fields such as
+{"price":{"selector":".price"},"link":{"selector":"a","attribute":"href"}}.
+Each of up to 12 fields takes the first matching descendant. An absent field is
+null. Use exclude to skip matching subtrees. A row must fit in full.

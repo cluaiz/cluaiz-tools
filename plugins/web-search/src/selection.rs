@@ -6,6 +6,8 @@ pub struct Selection<'a> {
     selector: Option<Selector>,
     attribute: Option<&'a str>,
     markup: bool,
+    fields: Vec<(&'a str, Selector, Option<&'a str>)>,
+    exclude: Option<Selector>,
     pub format: &'a str,
 }
 
@@ -37,7 +39,23 @@ impl<'a> Selection<'a> {
         if !matches!(format,"html"|"text") && (selector.is_some() || attribute.is_some()) {
             return Err(error("Use selector or attribute with text or html"));
         }
-        Ok(Self { selector, attribute, markup, format })
+        let exclude=option(args,"exclude")?.map(|s|Selector::parse(s).map_err(|_| error("Invalid exclude selector"))).transpose()?;
+        let mut fields=Vec::new();
+        if let Some(raw)=args.get("fields") {
+            let map=raw.as_object().filter(|m|(1..=12).contains(&m.len())).ok_or_else(||error("Use 1 to 12 row fields"))?;
+            for (name,field) in map {
+                if name.is_empty() || name.len()>64 || !field.as_object().is_some_and(|m|m.keys().all(|k|matches!(k.as_str(),"selector"|"attribute"))) {
+                    return Err(error("Expected a field name and a selector with optional attribute"));
+                }
+                let css=option(field,"selector")?.ok_or_else(||error("Missing field selector"))?;
+                let css=Selector::parse(css).map_err(|_|error("Invalid field selector"))?;
+                fields.push((name.as_str(),css,option(field,"attribute")?));
+            }
+        }
+        if (!fields.is_empty() || exclude.is_some()) && (selector.is_none() || format!="text" || attribute.is_some()) {
+            return Err(error("Use fields or exclude with a row selector and text format"));
+        }
+        Ok(Self { selector, attribute, markup, format, fields, exclude })
     }
 
     pub fn requires_html(&self) -> bool {
@@ -50,10 +68,29 @@ impl<'a> Selection<'a> {
         let mut cut = false;
         if let Some(selector) = &self.selector {
             let dom = Html::parse_document(source);
+            let excluded=|el:scraper::ElementRef<'_>| self.exclude.as_ref().is_some_and(|css|
+                css.matches(&el) || el.ancestors().filter_map(scraper::ElementRef::wrap).any(|p|css.matches(&p)));
             for element in dom.select(selector) {
+                if excluded(element) {continue;}
                 if items.len() == 100 || left == 0 {
                     cut = true;
                     break;
+                }
+                if !self.fields.is_empty() {
+                    let mut row=json!({});
+                    for (name,css,attribute) in &self.fields {
+                        let found=element.select(css).find(|e| !excluded(*e));
+                        row[*name]=match (found,attribute) {
+                            (Some(e),Some(attr))=>json!(e.attr(attr)),
+                            (Some(e),None)=>json!(html::filtered_text(e,self.exclude.as_ref())),
+                            _=>Value::Null,
+                        };
+                    }
+                    let cost=row.to_string().chars().count();
+                    if cost>left {cut=true;break;}
+                    left-=cost;
+                    items.push(row);
+                    continue;
                 }
                 let value = if let Some(attr) = self.attribute {
                     let Some(value) = element.attr(attr) else {
@@ -64,7 +101,7 @@ impl<'a> Selection<'a> {
                 } else if self.markup {
                     element.html()
                 } else {
-                    html::selected_text(element)
+                    html::filtered_text(element,self.exclude.as_ref())
                 };
                 let piece: String = value.chars().take(left).collect();
                 left -= piece.chars().count();

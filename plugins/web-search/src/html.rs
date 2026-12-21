@@ -23,9 +23,14 @@ pub fn text_of(html: &str) -> String {
 
 /// Explicit selection includes navigation and footer text, even outside the article.
 pub fn selected_text(element: scraper::ElementRef<'_>) -> String {
+    filtered_text(element,None)
+}
+
+pub fn filtered_text(element: scraper::ElementRef<'_>, exclude:Option<&Selector>) -> String {
     let mut out = String::new();
     for node in element.descendants() {
         let Some(text) = node.value().as_text() else { continue };
+        if exclude.is_some_and(|css|node.ancestors().filter_map(scraper::ElementRef::wrap).any(|e|css.matches(&e))) {continue;}
         if node.ancestors().any(|p| p.value().as_element().is_some_and(|e|
             matches!(e.name(), "style" | "script" | "template" | "noscript"))) { continue; }
         for word in text.split_whitespace() {
