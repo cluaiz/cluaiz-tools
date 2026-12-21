@@ -67,6 +67,10 @@ fn extract(target: &str, max_chars: Option<u64>, options: crate::selection::Sele
     if !is_html && !is_text {
         return error(format!("{target} is not a text page ({kind})"));
     }
+    if !matches!(options.format,"text"|"html") {
+        let limit = max_chars.unwrap_or(DEFAULT_CHARS).min(MOST_CHARS) as usize;
+        return crate::views::read(options.format, body, is_html, limit, answer).unwrap_or_else(|e| e);
+    }
     if options.requires_html() {
         if !is_html { return error("HTML extraction requires an HTML page"); }
         let limit = max_chars.unwrap_or(DEFAULT_CHARS).clamp(1, MOST_CHARS) as usize;

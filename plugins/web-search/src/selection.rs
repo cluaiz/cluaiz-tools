@@ -6,6 +6,7 @@ pub struct Selection<'a> {
     selector: Option<Selector>,
     attribute: Option<&'a str>,
     markup: bool,
+    pub format: &'a str,
 }
 
 fn option<'a>(args: &'a Value, name: &str) -> Result<Option<&'a str>, Value> {
@@ -19,10 +20,12 @@ fn option<'a>(args: &'a Value, name: &str) -> Result<Option<&'a str>, Value> {
 
 impl<'a> Selection<'a> {
     pub fn parse(args: &'a Value) -> Result<Self, Value> {
-        let markup = match option(args, "format")?.unwrap_or("text") {
+        let format = option(args, "format")?.unwrap_or("text");
+        let markup = match format {
             "text" => false,
             "html" => true,
-            _ => return Err(error("format must be text or html")),
+            "json" | "markdown" | "links" | "images" | "ids" | "classes" | "metadata" => false,
+            _ => return Err(error("Unsupported page format")),
         };
         let selector = option(args, "selector")?
             .map(|s| Selector::parse(s).map_err(|_| error("Invalid or unsupported CSS selector")))
@@ -31,7 +34,10 @@ impl<'a> Selection<'a> {
         if attribute.is_some() && (selector.is_none() || markup) {
             return Err(error("attribute requires a selector and text format"));
         }
-        Ok(Self { selector, attribute, markup })
+        if !matches!(format,"html"|"text") && (selector.is_some() || attribute.is_some()) {
+            return Err(error("Use selector or attribute with text or html"));
+        }
+        Ok(Self { selector, attribute, markup, format })
     }
 
     pub fn requires_html(&self) -> bool {

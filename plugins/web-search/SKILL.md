@@ -66,3 +66,8 @@ truncation. On 429 or 503 use retry_after when present to schedule a later call.
 Only a complete success supplies a replacement candidate. Compare content or
 items before writing because a site can return HTTP 200 even for identical data.
 Keep the new refresh object after comparison. Run cargo test refresh to check.
+
+For web_fetch, choose format links, images, metadata, ids or classes to inspect
+the page. Use markdown for basic text blocks or json for a complete JSON response.
+Use selector and attribute with text, or selector with html. Check truncated
+before relying on the whole output.

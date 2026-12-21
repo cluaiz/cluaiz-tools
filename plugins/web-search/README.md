@@ -197,3 +197,17 @@ truncation. On 429 or 503 use retry_after when present to schedule a later call.
 Only a complete success supplies a replacement candidate. Compare content or
 items before writing because a site can return HTTP 200 even for identical data.
 Keep the new refresh object after comparison. Run cargo test refresh to check.
+
+## Page formats
+
+Use web_fetch with format links, images, ids, classes or metadata for items
+in document order. Each image keeps its alt text and each link keeps its label.
+Relative addresses use the final URL and the first HTTP or HTTPS base.
+Classes stay grouped by element. Whole entries count toward max_chars and
+the result reports truncation after 100 entries or when the next entry will
+not fit. Use a CSS selector with text or html for a smaller target.
+
+The markdown view returns heading, paragraph, list and preformatted blocks
+as plain Markdown with normalized whitespace. It does not preserve inline
+formatting. The json view requires a complete, valid input within max_chars.
+Run cargo test --locked for the page fixtures and query checks.

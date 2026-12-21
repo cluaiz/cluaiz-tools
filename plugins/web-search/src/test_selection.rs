@@ -131,3 +131,27 @@ fn mime_parameters_cannot_turn_plain_text_into_html() {
         "error"
     );
 }
+
+#[test]
+fn page_views_keep_associations_and_bound_output() {
+    let page="<base href='/shop/'><title>Shop</title><h2 id='top'>Shop</h2><p class='price hot'>42</p><a href='item'>Details</a><img src='p.jpg' alt='Box'><a href='javascript:void(0)'>skip</a>";
+    let view=|s|read(json!({"format":s}),page,false);
+    assert_eq!(view("links")["items"],json!([{"url":"https://example.org/shop/item","text":"Details"}]));
+    assert_eq!(view("images")["items"][0]["text"],"Box");
+    assert_eq!(view("ids")["items"][0],"top");
+    assert_eq!(view("classes")["items"][0],json!(["price","hot"]));
+    assert_eq!(view("metadata")["items"][0]["value"],"Shop");
+    assert_eq!(view("markdown")["content"],"## Shop\n\n42");
+    assert_eq!(read(json!({"format":"links","max_chars":3}),page,false)["truncated"],true);
+    assert_eq!(read(json!({"format":"json"}),"[42]",false)["content"],json!([42]));
+    assert_eq!(read(json!({"format":"json"}),"[42]",true)["status"],"error");
+}
+
+#[test]
+fn only_retained_items_count_towards_view_limits() {
+    let page="<a href='/x'>x</a>".repeat(100)+"<a href='javascript:void(0)'>bad</a>";
+    assert_eq!(read(json!({"format":"links"}),&page,false)["truncated"],false);
+    assert_eq!(read(json!({"format":"markdown","max_chars":2}),"<p>Hi</p>",false)["content"],"Hi");
+    let out=read(json!({"format":"images"}),"<base href='data:,bad'><base href='/good/'><img src=''><img src='x'>",false);
+    assert_eq!(out["items"],json!([{"url":"https://example.org/good/x","text":""}]));
+}

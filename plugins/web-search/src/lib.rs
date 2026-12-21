@@ -16,6 +16,7 @@ mod refresh;
 mod test_refresh;
 mod search;
 mod selection;
+mod views;
 mod sitemap;
 #[cfg(test)]
 mod test_sitemap;
