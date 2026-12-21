@@ -132,3 +132,16 @@ the text update. A different port tests a second origin on the same host.
 | Check | Where |
 | --- | --- |
 | Repeat the navigation sequence through the installed package | Engine MCP client |
+
+## Element HTML
+
+`agent_browser_get_html` reads an element's rendered inner HTML. Select body
+for the rendered document body. It does not return outer HTML or original
+response bytes. The pinned 0.41.2 server offers this action only in its all
+profile; Engine `expose` still filters both listed tools and actual calls.
+Only selector is exposed. Eval, extraArgs and network credentials stay outside
+the allowlist. Pinned tools/list evidence: Engine Run 153.
+
+The VM fixture `test/cloud/remote/web_api040/browser.cjs` checks delayed cards,
+XPath text selection, HTML, click, scroll, screenshot and each resource mode.
+Its execution result is still an open acceptance check.

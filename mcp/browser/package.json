@@ -105,6 +105,7 @@
     "agent_browser_wait_for_text": [
       "text"
     ],
+    "agent_browser_get_html": ["selector"],
     "agent_browser_get_text": [
       "selector"
     ],
@@ -151,7 +152,7 @@
       "agent-browser@0.41.2",
       "mcp",
       "--tools",
-      "core,debug,network"
+      "all"
     ],
     "env": {
       "AGENT_BROWSER_CONTENT_BOUNDARIES": "1",
@@ -169,7 +170,7 @@
         "agent-browser@0.41.2",
         "mcp",
         "--tools",
-        "core,debug,network"
+        "all"
       ],
       "env": {
         "AGENT_BROWSER_CONTENT_BOUNDARIES": "1",
