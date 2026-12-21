@@ -28,6 +28,7 @@
     "skills": {}
   },
   "permissions": {
+    "files": {"info":"Read one approved file from the active project","allow":false,"can":["read"],"where":"workspace"},
     "network": {
       "info": "Read the public HTTPS endpoint the user selects",
       "allow": true,
@@ -132,6 +133,13 @@
               "maxItems": 2
             },
             "maxItems": 64
+          },
+          "file": {
+            "type":"object",
+            "description":"Approved upload of one project file. Optional field selects multipart. Supply the expected SHA-256.",
+            "properties":{"project_id":{"type":"string"},"path":{"type":"string"},"sha256":{"type":"string","pattern":"^[A-Fa-f0-9]{64}$"},"field":{"type":"string"}},
+            "required":["project_id","path","sha256"],
+            "additionalProperties":false
           },
           "pagination": {
             "type": "object",

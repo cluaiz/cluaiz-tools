@@ -53,3 +53,8 @@ not sleep or retry. The host's total deadline still applies.
 | Topic | Next check |
 | --- | --- |
 | Credentials | Test the installed client with a private test service. |
+
+Enable file and network permissions first. For an approved upload, use file with project_id, relative path and sha256
+from the owner. Add field for a multipart file. Otherwise the body is binary.
+The host checks the digest and limits the complete body to 65536 bytes.
+Never put file bytes or credentials in arguments.

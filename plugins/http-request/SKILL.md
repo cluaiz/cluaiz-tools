@@ -26,3 +26,8 @@ Respect Retry-After. Do not retry inside a loop without a wait.
 Only request POST, PUT, PATCH or DELETE when the user asked for that change.
 Explain the destination and change. Wait for Engine approval. Use one of json,
 text or form. On a timeout check the service before considering another write.
+
+For an approved upload, use file with project_id, relative path and sha256
+from the owner. Add field for a multipart file. Otherwise the body is binary.
+The host checks the digest and limits the complete body to 65536 bytes.
+Never put file bytes or credentials in arguments.
