@@ -7,6 +7,13 @@ token or X-API-Key only after approval. GET returns a JSON value or text. HEAD r
 metadata and OPTIONS can report allowed methods. A single read visits one URL. Pagination reserves one query pair, leaving 63 for the caller.
 The host checks network permissions and refuses redirects and private addresses.
 
+For a service that requires its API key in the query, the owner saves connection
+kind `api_key_query`, the service's `parameter` name and the key as `secret`.
+Calls still pass only the saved connection name. Omit that parameter from the
+URL and query pairs. The host inserts it after approval, removes it from the
+returned URL and withholds raw or form-decoded key echoes. Use header credentials
+when the service supports them; the receiving service can log query keys.
+
 ```mermaid
 flowchart LR
     A[Public URL] --> B[Check arguments]
