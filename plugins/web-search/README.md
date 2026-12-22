@@ -222,9 +222,16 @@ CSV uses `format: "csv"` with a row selector and optional fields. It returns
 The header and escaped records share max_chars; a record is never split.
 The implementation follows RFC 4180 (https://www.rfc-editor.org/rfc/rfc4180).
 
+Crawls default to the seed origin. `allowed_origins` adds 1 to 8 exact HTTPS
+origins, including a subdomain's explicit port. It grants neither sibling
+subdomains nor a wildcard. Repeat the same scope on continuation. Every origin
+gets its own robots check each batch, within the shared 16-request call budget.
+The Engine still applies its network permissions and public-address checks.
+
 ## Pending checks
 
 | Item | Command |
 |---|---|
 | CSV escaping, whole records and exact character bounds | `cargo test --locked csv` |
+| Cross-origin continuation and robots | `cargo test --locked extra_origins` |
 | Current installed host and model | Engine `test/cloud/remote/web_api040/prepare-and-check.sh` on the authorized VM |

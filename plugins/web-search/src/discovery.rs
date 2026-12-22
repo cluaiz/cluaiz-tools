@@ -39,6 +39,10 @@ pub fn page(http: &mut dyn Http, url: &Url, single: bool) -> Result<Value, Value
 }
 
 pub fn links(url: &Url, body: &str, allow: impl Fn(&Url) -> bool) -> Result<(Vec<Value>, bool), Value> {
+    links_in(url, body, |target| target.origin() == url.origin() && allow(target))
+}
+
+pub fn links_in(url: &Url, body: &str, allow: impl Fn(&Url) -> bool) -> Result<(Vec<Value>, bool), Value> {
     let doc = Html::parse_document(body);
     let css = |s| Selector::parse(s).map_err(|_| error("Link selector failed"));
     let base = doc.select(&css("base[href]")?).next()
@@ -51,7 +55,7 @@ pub fn links(url: &Url, body: &str, allow: impl Fn(&Url) -> bool) -> Result<(Vec
         if raw.len() > 2048 || raw.trim().is_empty() { continue; }
         let Ok(mut target) = base.join(raw) else { continue };
         target.set_fragment(None);
-        if !valid(&target) || target.origin() != url.origin() || !allow(&target) || !seen.insert(target.clone()) { continue; }
+        if !valid(&target) || !allow(&target) || !seen.insert(target.clone()) { continue; }
         let label: String = node.text().take(32).flat_map(|s| s.chars()).take(120).collect();
         let size = target.as_str().len() + label.len();
         if output.len() >= 100 || size > remaining { return Ok((output, true)); }

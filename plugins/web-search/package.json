@@ -151,6 +151,7 @@
       "parameters": {
         "type": "object",
         "properties": {
+          "allowed_origins": {"type":"array","minItems":1,"maxItems":8,"items":{"type":"string"},"description":"Exact additional HTTPS origins to follow, including subdomains and ports. Repeat on resume. Host permissions still apply."},
           "sitemap_url": {"type":"string","description":"Same-origin HTTPS XML sitemap or index. Repeat on resume. Requires depth >= 1."},
           "include_paths": {"type":"array","items":{"type":"string"},"description":"1 to 32 path prefixes for discovered pages. Includes do not restrict the seed."},
           "exclude_paths": {"type":"array","items":{"type":"string"},"description":"1 to 32 path prefixes to skip. Exclusions win, including for the seed."},

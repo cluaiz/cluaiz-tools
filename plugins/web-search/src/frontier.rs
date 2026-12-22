@@ -6,7 +6,7 @@ use url::Url;
 
 type Queue = VecDeque<(Url,u64,Option<String>)>;
 
-pub fn restore(seed:&Url, depth:u64, state:Option<&Value>) -> Result<(HashSet<Url>,Queue),Value> {
+pub fn restore_in(seed:&Url, depth:u64, state:Option<&Value>, allows:impl Fn(&Url)->bool) -> Result<(HashSet<Url>,Queue),Value> {
     let Some(state) = state else {
         return Ok((HashSet::from([seed.clone()]),VecDeque::from([(seed.clone(),0,None)])));
     };
@@ -18,7 +18,7 @@ pub fn restore(seed:&Url, depth:u64, state:Option<&Value>) -> Result<(HashSet<Ur
     let mut seen=HashSet::new();
     for value in visited {
         let url=discovery::seed(value)?;
-        if url.origin()!=seed.origin() || !seen.insert(url) { return Err(invalid()); }
+        if !allows(&url) || !seen.insert(url) { return Err(invalid()); }
     }
     if !seen.contains(seed) { return Err(invalid()); }
     let mut queue=Queue::new();
@@ -27,7 +27,7 @@ pub fn restore(seed:&Url, depth:u64, state:Option<&Value>) -> Result<(HashSet<Ur
         let url=discovery::seed(&item["url"])?;
         let parent=discovery::seed(&item["parent"])?;
         let level=item["depth"].as_u64().ok_or_else(invalid)?;
-        if url.origin()!=seed.origin() || level==0 || level<last || level>depth ||
+        if !allows(&url) || level==0 || level<last || level>depth ||
             !visited.iter().any(|v| v==parent.as_str()) || !seen.insert(url.clone()) {
             return Err(invalid());
         }

@@ -25,6 +25,7 @@ pub(crate) fn rules(http: &mut dyn Http, seed: &Url) -> Result<String, Value> {
 
 pub fn run(http: &mut dyn Http, args: &Value) -> Result<Value, Value> {
     let seed = discovery::seed(&args["crawl_url"])?;
+    let origins = crate::origins::Origins::parse(args, &seed)?;
     let depth = limit(args, "depth", 1, 0, 10)?;
     let pages = limit(args, "max_pages", 4, 1, 15)?;
     let chars = limit(args, "max_chars", 1000, 1, 3000)?;
@@ -34,7 +35,8 @@ pub fn run(http: &mut dyn Http, args: &Value) -> Result<Value, Value> {
         json!([args["include_paths"], args["exclude_paths"]])
     } else { Value::Null };
     if let Some(url) = &map { scope = json!([scope, url.as_str()]); }
-    let (mut seen, mut queue) = frontier::restore(&seed, depth, args.get("continuation"))?;
+    if args.get("allowed_origins").is_some() { scope = json!([scope, origins.names()]); }
+    let (mut seen, mut queue) = frontier::restore_in(&seed, depth, args.get("continuation"), |u| origins.allows(u))?;
     if let Some(state) = args.get("continuation") {
         if state["scope"] != scope || queue.iter().any(|(url, _, _)| !paths.allows(url)) {
             return Err(error("Continuation does not match crawl paths"));
@@ -49,7 +51,9 @@ pub fn run(http: &mut dyn Http, args: &Value) -> Result<Value, Value> {
             return Err(error("Invalid sitemap history"));
         }
     }
+    let mut robots_by_origin = std::collections::HashMap::new();
     let robots = rules(http, &seed)?;
+    robots_by_origin.insert(seed.origin().ascii_serialization(), robots.clone());
     let mut results = Vec::new();
     let mut blocked = 0;
     let mut partial = false;
@@ -70,20 +74,36 @@ pub fn run(http: &mut dyn Http, args: &Value) -> Result<Value, Value> {
         }
     }
     let sitemap_truncated = partial;
-    while results.len() < pages.min(15 - sitemap_requests) as usize {
+    let mut requests = 1 + sitemap_requests;
+    while results.len() < pages as usize && requests < 16 {
         let Some((url, level, parent)) = queue.pop_front() else { break };
-        if !sitemap::allowed(&robots, &url) {
+        let origin = url.origin().ascii_serialization();
+        if !robots_by_origin.contains_key(&origin) {
+            if requests + 2 > 16 { queue.push_front((url, level, parent)); break; }
+            requests += 1;
+            match rules(http, &url) {
+                Ok(policy) => { robots_by_origin.insert(origin.clone(), policy); }
+                Err(mut problem) => {
+                    failed += 1; problem["url"] = json!(url.as_str());
+                    problem["depth"] = json!(level); problem["parent"] = json!(parent);
+                    results.push(problem); continue;
+                }
+            }
+        }
+        let policy = robots_by_origin.get(&origin).map(String::as_str).unwrap_or("");
+        if !sitemap::allowed(policy, &url) {
             if level == 0 { return Err(error("Seed disallowed by robots.txt")); }
             blocked += 1;
             continue;
         }
+        requests += 1;
         let mut row = match discovery::page(http, &url, true) {
             Err(problem) => { failed += 1; problem }
             Ok(answer) => {
                 let body = answer["body"].as_str().unwrap_or("");
                 let mut clipped = false;
                 if level < depth {
-                    let (links, cut) = discovery::links(&url, body, |target| paths.allows(target) && !maps.contains(target))?;
+                    let (links, cut) = discovery::links_in(&url, body, |target| origins.allows(target) && paths.allows(target) && !maps.contains(target))?;
                     clipped = cut;
                     for link in links {
                         if seen.len() >= 128 { clipped = true; break; }
@@ -114,6 +134,6 @@ pub fn run(http: &mut dyn Http, args: &Value) -> Result<Value, Value> {
         continuation["maps"] = json!(maps.iter().map(Url::as_str).collect::<Vec<_>>());
     }
     Ok(json!({"status":if failed>0 && failed == results.len() {"error"} else if failed>0 || partial || pending>0 {"partial"} else {"success"},
-        "sitemap_requests":sitemap_requests,"sitemap_truncated":sitemap_truncated,
+        "requests":requests,"sitemap_requests":sitemap_requests,"sitemap_truncated":sitemap_truncated,
         "pages":results,"failed":failed,"blocked":blocked,"pending":pending,"continuation":continuation}))
 }

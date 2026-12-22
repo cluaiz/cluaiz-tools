@@ -1,6 +1,32 @@
 use crate::{handle, host::testing::Fake};
 use serde_json::{json, Value};
 
+#[test]
+fn extra_origins_require_exact_grants_own_robots_and_matching_resume_scope() {
+    let mut host = Fake::new(|r| {
+        let url = r["url"].as_str().unwrap();
+        let body = match url {
+            "https://site.test/robots.txt" => "",
+            "https://site.test/" => "<a href='https://docs.site.test/page'>Docs</a><a href='https://other.site.test/no'>No</a>",
+            "https://docs.site.test/robots.txt" => "User-agent: *\nDisallow: /private",
+            "https://docs.site.test/page" => "<p>Docs</p>",
+            _ => panic!("unexpected destination {url}"),
+        };
+        json!({"status":200,"final_url":url,"content_type":"text/html","body":body,"truncated":false})
+    });
+    let mut args = json!({"crawl_url":"https://site.test/","depth":1,"max_pages":1,"allowed_origins":["https://docs.site.test"]});
+    let first = handle(args.to_string().as_bytes(), &mut host);
+    assert_eq!(first["pending"], 1);
+    args["continuation"] = first["continuation"].clone();
+    let next = handle(args.to_string().as_bytes(), &mut host);
+    assert_eq!(next["pages"][0]["url"], "https://docs.site.test/page");
+    assert!(host.calls.contains(&"https://docs.site.test/robots.txt".to_owned()));
+    args["allowed_origins"] = json!(["https://other.site.test"]);
+    let before = host.calls.len();
+    assert_eq!(handle(args.to_string().as_bytes(), &mut host)["status"], "error");
+    assert_eq!(host.calls.len(), before);
+}
+
 fn site(args: Value, policy: &str) -> (Value, Vec<String>) {
     let mut host = Fake::new(|r| {
         assert_eq!(r["method"], "GET_NO_REDIRECT");

@@ -5,6 +5,7 @@
 //! `{"query": ...}` is `web_search` and `{"url": ...}` is `web_fetch`.
 
 mod crawl;
+mod origins;
 mod csv;
 mod discovery;
 mod fetch;

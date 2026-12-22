@@ -79,3 +79,6 @@ null. Use exclude to skip matching subtrees. A row must fit in full.
 
 Use format csv with a row selector and optional fields for CSV content. Headers
 and complete quoted rows count toward max_chars. Missing cells are empty.
+For another crawl origin, list its exact HTTPS origin in allowed_origins and
+repeat it on resume. Listing a subdomain does not grant its siblings. Robots
+checks apply separately to each origin; host permissions remain authoritative.
