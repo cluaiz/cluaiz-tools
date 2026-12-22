@@ -26,7 +26,7 @@ impl<'a> Selection<'a> {
         let markup = match format {
             "text" => false,
             "html" => true,
-            "json" | "markdown" | "links" | "images" | "ids" | "classes" | "metadata" => false,
+            "csv" | "json" | "markdown" | "links" | "images" | "ids" | "classes" | "metadata" => false,
             _ => return Err(error("Unsupported page format")),
         };
         let selector = option(args, "selector")?
@@ -36,7 +36,7 @@ impl<'a> Selection<'a> {
         if attribute.is_some() && (selector.is_none() || markup) {
             return Err(error("attribute requires a selector and text format"));
         }
-        if !matches!(format,"html"|"text") && (selector.is_some() || attribute.is_some()) {
+        if !matches!(format,"html"|"text"|"csv") && (selector.is_some() || attribute.is_some()) {
             return Err(error("Use selector or attribute with text or html"));
         }
         let exclude=option(args,"exclude")?.map(|s|Selector::parse(s).map_err(|_| error("Invalid exclude selector"))).transpose()?;
@@ -52,9 +52,10 @@ impl<'a> Selection<'a> {
                 fields.push((name.as_str(),css,option(field,"attribute")?));
             }
         }
-        if (!fields.is_empty() || exclude.is_some()) && (selector.is_none() || format!="text" || attribute.is_some()) {
+        if (!fields.is_empty() || exclude.is_some()) && (selector.is_none() || !matches!(format,"text"|"csv") || attribute.is_some()) {
             return Err(error("Use fields or exclude with a row selector and text format"));
         }
+        if format == "csv" && selector.is_none() { return Err(error("CSV requires a row selector")); }
         Ok(Self { selector, attribute, markup, format, fields, exclude })
     }
 
@@ -63,7 +64,9 @@ impl<'a> Selection<'a> {
     }
 
     pub fn extract(&self, source: &str, limit: usize, incomplete: bool, url: &Value) -> Value {
-        let mut left = limit;
+        let columns: Vec<_> = if self.fields.is_empty() { vec!["value"] } else { self.fields.iter().map(|(name, _, _)| *name).collect() };
+        let csv = self.format == "csv";
+        let mut left = if csv { limit.saturating_sub(crate::csv::header_size(&columns)) } else { limit };
         let mut items = Vec::new();
         let mut cut = false;
         if let Some(selector) = &self.selector {
@@ -86,7 +89,7 @@ impl<'a> Selection<'a> {
                             _=>Value::Null,
                         };
                     }
-                    let cost=row.to_string().chars().count();
+                    let cost=if csv { crate::csv::row_size(&row, &columns) } else { row.to_string().chars().count() };
                     if cost>left {cut=true;break;}
                     left-=cost;
                     items.push(row);
@@ -94,6 +97,11 @@ impl<'a> Selection<'a> {
                 }
                 let value = if let Some(attr) = self.attribute {
                     let Some(value) = element.attr(attr) else {
+                        if csv {
+                            let cost = crate::csv::row_size(&Value::Null, &columns);
+                            if cost > left { cut = true; break; }
+                            left -= cost;
+                        }
                         items.push(Value::Null);
                         continue;
                     };
@@ -103,6 +111,12 @@ impl<'a> Selection<'a> {
                 } else {
                     html::filtered_text(element,self.exclude.as_ref())
                 };
+                if csv {
+                    let item = Value::String(value);
+                    let cost = crate::csv::row_size(&item, &columns);
+                    if cost > left { cut = true; break; }
+                    left -= cost; items.push(item); continue;
+                }
                 let piece: String = value.chars().take(left).collect();
                 left -= piece.chars().count();
                 cut = piece.len() < value.len();
@@ -113,6 +127,9 @@ impl<'a> Selection<'a> {
             let piece: String = source.chars().take(limit).collect();
             cut = piece.len() < source.len();
             items.push(Value::String(piece));
+        }
+        if self.format == "csv" {
+            return crate::csv::render(&items, &columns, limit, incomplete, cut, url);
         }
         json!({
             "status": "success", "url": url, "items": items,

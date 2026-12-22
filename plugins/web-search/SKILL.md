@@ -76,3 +76,6 @@ Use a row selector such as article with fields such as
 {"price":{"selector":".price"},"link":{"selector":"a","attribute":"href"}}.
 Each of up to 12 fields takes the first matching descendant. An absent field is
 null. Use exclude to skip matching subtrees. A row must fit in full.
+
+Use format csv with a row selector and optional fields for CSV content. Headers
+and complete quoted rows count toward max_chars. Missing cells are empty.

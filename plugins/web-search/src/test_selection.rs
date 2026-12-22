@@ -168,3 +168,14 @@ fn missing_fields_never_shift_rows_and_exclusions_remove_descendants() {
     assert_eq!(limited["items"],json!([]));
     assert_eq!(limited["truncated"],true);
 }
+
+#[test]
+fn csv_uses_encoded_records_including_header_and_keeps_full_rows() {
+    let page = format!("<article><a href='{}'>name</a></article>", "\\".repeat(20));
+    let args = json!({"format":"csv","selector":"article","fields":{"a":{"selector":"a","attribute":"href"}},"max_chars":30});
+    let out = read(args, &page, false);
+    assert_eq!(out["content"], format!("\"a\"\r\n\"{}\"\r\n", "\\".repeat(20)));
+    assert_eq!(out["truncated"], false);
+    assert_eq!(handle(br#"{"url":"example.org","format":"csv"}"#, &mut Fake::new(|_| panic!("invalid csv reached host")))["status"], "error");
+    assert_eq!(read(json!({"format":"csv","selector":"p","max_chars":14}), "<p>x</p><p>long</p>", false)["content"], "\"value\"\r\n\"x\"\r\n");
+}

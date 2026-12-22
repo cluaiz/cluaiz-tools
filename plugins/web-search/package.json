@@ -112,7 +112,7 @@
             "type": "string",
             "enum": [
               "text",
-              "html", "markdown", "json", "links", "images", "ids", "classes", "metadata"
+              "html", "csv", "markdown", "json", "links", "images", "ids", "classes", "metadata"
             ],
             "description": "Default text. html gives decoded source or the selected outer HTML in items."
           },

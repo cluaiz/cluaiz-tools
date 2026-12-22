@@ -216,3 +216,15 @@ Use a row selector such as article with fields such as
 {"price":{"selector":".price"},"link":{"selector":"a","attribute":"href"}}.
 Each of up to 12 fields takes the first matching descendant. An absent field is
 null. Use exclude to skip matching subtrees. A row must fit in full.
+
+CSV uses `format: "csv"` with a row selector and optional fields. It returns
+`content` with a quoted header and CRLF records. Missing cells are empty strings.
+The header and escaped records share max_chars; a record is never split.
+The implementation follows RFC 4180 (https://www.rfc-editor.org/rfc/rfc4180).
+
+## Pending checks
+
+| Item | Command |
+|---|---|
+| CSV escaping, whole records and exact character bounds | `cargo test --locked csv` |
+| Current installed host and model | Engine `test/cloud/remote/web_api040/prepare-and-check.sh` on the authorized VM |
