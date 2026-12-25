@@ -1,0 +1,84 @@
+{
+  "id": "visuals",
+  "name": "Visuals",
+  "category": "utility",
+  "hub_type": "skill",
+  "icon": "assets/icon.svg",
+  "description": "Draws charts, number cards and diagrams in the answer: bar, line, pie, mind map, flowchart, timeline. Use when numbers are compared or change over time, or when steps, parts or relations are easier to see than to read.",
+  "author": {
+    "name": "Aryan",
+    "url": "https://github.com/cluaiz"
+  },
+  "license": "Apache-2.0",
+  "tags": [
+    "Charts",
+    "Diagrams",
+    "Data"
+  ],
+  "dependencies": {
+    "plugins": {},
+    "mcp": {},
+    "skills": {}
+  },
+  "permissions": {},
+  "latest_version": "1.0.0",
+  "versions": {
+    "1.0.0": {
+      "updated_at": "2026-12-24T06:00:00Z",
+      "files": {
+        "readme": "README.md",
+        "skill": "SKILL.md",
+        "icon": "assets/icon.svg",
+        "references": [
+          "references/charts.md",
+          "references/diagrams.md"
+        ]
+      }
+    }
+  },
+  "title": "Show numbers as a chart or cards, and steps or parts as a diagram, inside the answer",
+  "triggers": {
+    "semantic": [
+      "chart",
+      "graph",
+      "diagram",
+      "flowchart",
+      "mindmap",
+      "visualize",
+      "infographic",
+      "histogram",
+      "dashboard",
+      "चार्ट",
+      "ग्राफ",
+      "डायग्राम",
+      "mind map",
+      "flow chart",
+      "bar chart",
+      "pie chart",
+      "line chart",
+      "show visually",
+      "month by month",
+      "over time",
+      "per month",
+      "sales trend",
+      "compare numbers",
+      "step by step process",
+      "how it works",
+      "breakdown by",
+      "percentage share",
+      "समझाओ डायग्राम",
+      "चार्ट बनाओ",
+      "ग्राफ बनाओ",
+      "chart banao",
+      "graph banao",
+      "diagram banao",
+      "महीने की बिक्री",
+      "a chart",
+      "as chart",
+      "a graph",
+      "a diagram",
+      "a flowchart",
+      "a mind map"
+    ]
+  }
+}
