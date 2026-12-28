@@ -22,7 +22,8 @@ A tool folder: `package.json` (manifest), `SKILL.md` (for the model), `README.md
 ## Build and test
 
 ```bash
-python skills/tool-creator/scripts/validate.py <tool folder>     # manifest, files, links, icon, permissions
+python skills/tool-creator/scripts/validate.py <tool folder>     # manifest, files, links, icon, preview, permissions
+python test/package-preview/test_preview.py                     # the rules of the preview field
 CLUAIZ_HOME=<a temporary folder> cluaiz <type> install <id>     # install into a clean home
 ```
 

@@ -15,6 +15,7 @@
 | `SKILL.md` has no Mermaid diagram and stays short | Each line costs the model tokens |
 | Linked files are ones `read_tool_file` can read (`.md`, `.json`, `.yaml`, `.py`, `.js`, `.ts`, `.sh`, `.ps1`, `.rs`, ...) | Other types cannot be shown to the model |
 | `assets/icon.svg` is an SVG with a 24 by 24 viewBox, at most 50 KB | The App and the website show it |
+| `preview`, if there is one: up to 5 images with a public https `url` and an `alt` text, and one YouTube `video` | The Store shows them; it leaves out an address that breaks the rules |
 | Skills use `triggers.semantic`; plugins and MCP servers a plain `triggers` list | The other form has no effect |
 | Each function has a name, a description and an object schema; a skill with functions has `execution`, and its script exists | Otherwise the call cannot run |
 | Python scripts compile | A syntax error shows only at the first call |

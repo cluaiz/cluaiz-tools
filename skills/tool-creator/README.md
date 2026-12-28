@@ -20,7 +20,7 @@ flowchart TD
 | Function | What it does |
 |---|---|
 | `create_tool` | Writes a new package to the Engine's tools folder (and to the cluaiz-tools repository and its `family.json` when that is the open folder). Plugins get a Rust WebAssembly starter; MCP packages get `execution` from `command` and `args`. An existing tool is replaced only with `overwrite: true`. |
-| `validate_tool` | Checks a package by `tool_id` or `path`: required fields, `id` against the folder and `family.json`, every file listed in `versions.<latest>.files` (the installer copies only those), `SKILL.md` front matter and length, relative links, readable file types, the icon, trigger format, function schemas, the `execution` script, Python syntax, hype words. Returns errors and warnings and changes nothing. |
+| `validate_tool` | Checks a package by `tool_id` or `path`: required fields, `id` against the folder and `family.json`, every file listed in `versions.<latest>.files` (the installer copies only those), `SKILL.md` front matter and length, relative links, readable file types, the icon, the Store preview, trigger format, function schemas, the `execution` script, Python syntax, hype words. Returns errors and warnings and changes nothing. |
 
 ## Files
 

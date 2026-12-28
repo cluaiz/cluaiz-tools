@@ -12,6 +12,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 # The files `read_tool_file` can read (agents/src/tool_search.rs `is_text_file`)
 READABLE = {"md", "txt", "json", "yaml", "yml", "toml", "py", "js", "ts", "sh", "ps1", "rs", "html", "css", "csv", "xml"}
@@ -83,6 +84,82 @@ def check_option(kind, name, rule, value):
 
 ENV_NEEDS = {"required", "optional"}
 DEPENDENCY_NEEDS = {"required", "recommended", "optional"}
+
+
+# The Store preview (docs/package-spec.md#preview-optional). The App reads it with the same rules
+# (cluaiz-app/src/api/catalogue/tools.ts `readPreview`) and leaves out what does not follow them.
+PREVIEW_IMAGES = 5
+PREVIEW_TEXT = 160
+PREVIEW_FILE = re.compile(r"(?i)\.(png|jpe?g|webp|avif)$")
+YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"}
+REGISTRY_FILES = "https://raw.githubusercontent.com/cluaiz/cluaiz-tools/main/"
+
+
+def split_https(value):
+    """The parts of a plain public https address, or None"""
+    if not isinstance(value, str) or not value or len(value) > 2048 or re.search(r"[\s\\\x00-\x1f\x7f]", value):
+        return None
+    try:
+        url = urlsplit(value)
+        port = url.port
+    except ValueError:
+        return None
+    host = (url.hostname or "").lower()
+    if url.scheme != "https" or url.username is not None or url.password is not None or port:
+        return None
+    # A name on the internet: no IP address, no name of the reader's own network
+    if not re.fullmatch(r"([a-z0-9-]+\.)+[a-z][a-z0-9-]+", host) or re.search(r"\.(local|localhost|internal|lan|home|arpa)$", host):
+        return None
+    return url
+
+
+def youtube_id(value):
+    """The id of the one video a YouTube link names, or None"""
+    url = split_https(value)
+    if url is None or url.hostname.lower() not in YOUTUBE_HOSTS:
+        return None
+    if url.hostname.lower() == "youtu.be":
+        found = url.path[1:]
+    elif url.path == "/watch":
+        found = (parse_qs(url.query).get("v") or [""])[0]
+    else:
+        match = re.fullmatch(r"/(?:shorts|embed|live)/([^/]+)", url.path)
+        found = match.group(1) if match else ""
+    return found if re.fullmatch(r"[A-Za-z0-9_-]{11}", found) else None
+
+
+def check_preview(preview, folder, errors):
+    if not isinstance(preview, dict) or not preview:
+        errors.append("package.json: preview must be an object with `images`, `video` or both")
+        return
+    unknown = set(preview) - {"images", "video"}
+    if unknown:
+        errors.append(f"preview has unknown fields: {', '.join(sorted(unknown))}")
+    images = preview.get("images", [])
+    if not isinstance(images, list) or ("images" in preview and not 1 <= len(images) <= PREVIEW_IMAGES):
+        errors.append(f"preview.images must be a list of 1 to {PREVIEW_IMAGES} images")
+        images = []
+    seen = set()
+    for index, image in enumerate(images):
+        where = f"preview.images[{index}]"
+        if not isinstance(image, dict) or set(image) != {"url", "alt"}:
+            errors.append(f'{where} must be {{"url": "https://...", "alt": "What the picture shows"}}')
+            continue
+        url, alt = split_https(image["url"]), image["alt"]
+        if url is None or url.query or url.fragment or not PREVIEW_FILE.search(url.path):
+            errors.append(f"{where}.url must be a public https address that ends in .png, .jpg, .jpeg, .webp or .avif, with nothing after it")
+        elif image["url"] in seen:
+            errors.append(f"{where}.url is there twice")
+        elif image["url"].startswith(REGISTRY_FILES):
+            own = f"{HUB.get(folder.parent.name, folder.parent.name)}/{folder.name}/"
+            path = image["url"][len(REGISTRY_FILES):]
+            if path.startswith(own) and not (folder / path[len(own):]).is_file():
+                errors.append(f"{where}.url names `{path[len(own):]}`, which is not in the tool folder")
+        seen.add(str(image["url"]))
+        if not (isinstance(alt, str) and 1 <= len(alt.strip()) <= PREVIEW_TEXT):
+            errors.append(f"{where}.alt must say what the picture shows, in 1 to {PREVIEW_TEXT} characters")
+    if "video" in preview and youtube_id(preview["video"]) is None:
+        errors.append("preview.video must be one YouTube link, such as https://www.youtube.com/watch?v=<id> or https://youtu.be/<id>")
 
 
 def tools_home():
@@ -188,6 +265,8 @@ def validate(folder):
     hub = pkg.get("hub_type", "")
     if hub and hub not in HUB and hub != "extension":
         errors.append(f"package.json: hub_type `{hub}` must be skill, plugin, mcp or extension")
+    if "preview" in pkg:
+        check_preview(pkg["preview"], folder, errors)
     description = str(pkg.get("description") or "")
     if description and not re.search(r"(?i)\buse\b", description):
         warnings.append("package.json: the description should also say when to use the tool (\"Use when ...\")")
@@ -215,8 +294,13 @@ def validate(folder):
             errors.append(f"versions.{latest}.files: `{path}` must stay inside the folder")
         elif not (folder / path).is_file():
             errors.append(f"versions.{latest}.files lists `{path}`, which does not exist")
+    store_only = re.compile(r"(?i)^preview/[^/]+\.(png|jpe?g|webp|avif)$")
     build_only = re.compile(r"^(src/|Cargo\.(toml|lock)$|package-lock\.json$|tests?/)")
     for path in on_disk:
+        if store_only.match(path):  # pictures the Store loads from their address; they are not installed
+            if (folder / path).stat().st_size > 1024 * 1024:
+                warnings.append(f"`{path}` is larger than 1 MB; it loads slowly in the Store")
+            continue
         if path != "package.json" and path not in listed and not (hub == "plugin" and build_only.match(path)):
             errors.append(f"`{path}` is not in versions.{latest}.files, so it is not installed")
 
