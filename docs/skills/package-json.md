@@ -298,6 +298,7 @@ This is the manifest of the `deep-research` skill. It uses every part a skill ca
 | `author` | No | `name` and `url` |
 | `license` | Yes | A license identifier |
 | `icon` | Yes | Always `assets/icon.svg` |
+| `preview` | No | Pictures and one YouTube video for the Store. See [Preview](../package-spec.md#preview-optional) |
 | `tags` | No | For a skill, these are matched too |
 | `triggers.semantic` | Yes | Words and phrases that offer this skill. For a skill they sit under an object |
 | `dependencies` | Yes | Other tools, with `need` and `info`. See [Dependencies](#dependencies) |

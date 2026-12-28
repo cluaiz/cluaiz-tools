@@ -123,9 +123,36 @@ Every published tool in `cluaiz-tools` (`skills/`, `plugins/` and `mcp/`) **must
 | Field | Required | Read by | Meaning |
 |---|---|---|---|
 | `icon` | Yes | App, website | Always `assets/icon.svg` |
-| `assets` | No | App, website | Optional `banner` and `screenshots` |
 
 Every tool must include `assets/icon.svg`: a pure, standalone SVG document with a 24 by 24 `viewBox`, at most 50 KB. Other image formats are not accepted. The Engine does not check this. Reviewers do.
+
+## Preview (optional)
+
+Pictures and one video that show the package at work. The Store shows them on the package's page, and the first picture in its recommended cards. A package without `preview` is complete.
+
+```json
+"preview": {
+  "images": [
+    {
+      "url": "https://raw.githubusercontent.com/cluaiz/cluaiz-tools/main/skills/git-assistant/preview/commit-message.webp",
+      "alt": "A commit message written from the staged changes"
+    }
+  ],
+  "video": "https://www.youtube.com/watch?v=<video id>"
+}
+```
+
+| Field | Required | Read by | Meaning |
+|---|---|---|---|
+| `preview.images` | No | App | 1 to 5 pictures, the best one first. Each has `url` and `alt` and nothing else |
+| `preview.images[].url` | Yes | App | A public `https` address that ends in `.png`, `.jpg`, `.jpeg`, `.webp` or `.avif`, with no `?` or `#` part, no port and no login |
+| `preview.images[].alt` | Yes | App | What the picture shows, 1 to 160 characters. It is read aloud, and stands under the picture in the large view |
+| `preview.video` | No | App | One YouTube link: `youtube.com/watch?v=`, `youtu.be/`, `youtube.com/shorts/`, `/live/` or `/embed/`. A start time or a playlist in it is not used |
+
+- **Where the pictures go:** in a `preview/` folder of the package, with their raw GitHub address. That folder is not installed, so its files are not listed under `versions`. A picture on another host works too; the App then asks that host for it, so the host sees the address of everyone who opens the Store.
+- **What to show:** the package really at work. No private data, no made-up results. 16:9, about 1600 by 900 pixels and under 1 MB fits best; another shape is shown whole on the page and cut to fit in the recommended cards.
+- **When it is shown:** the App reads `package.json` from the main branch and keeps it for a day. A change to `preview` alone needs no new version.
+- The App leaves out an entry that breaks these rules and shows the rest. `validate.py` reports it as an error.
 
 ## What the model sees
 

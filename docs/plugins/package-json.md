@@ -150,6 +150,7 @@ This is the manifest of the `web-search` WebAssembly plugin. It uses every part 
 | `author` | No | `name` and `url` |
 | `license` | Yes | A license identifier |
 | `icon` | Yes | Always `assets/icon.svg` |
+| `preview` | No | Pictures and one YouTube video for the Store. See [Preview](../package-spec.md#preview-optional) |
 | `tags` | No | Shown in the App. They do not match a plugin |
 | `triggers` | Yes | A plain list of words and phrases that offer this plugin to the model. `{ "semantic": [...] }` has no effect for a plugin |
 | `dependencies` | Yes | Other tools, with `need` and `info`. See [Dependencies](#dependencies) |

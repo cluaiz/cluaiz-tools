@@ -55,6 +55,7 @@ use MCP. [Which type?](docs/architecture/plugin_vs_mcp_vs_extension_vs_skill.md)
 ├── SKILL.md         # short instructions for the model
 ├── README.md        # for people: what it does, how it works, how to use it
 ├── assets/icon.svg  # 24 by 24 viewBox
+├── preview/         # optional pictures for the Store, named in package.json; not installed
 └── src/ or scripts/ # plugin source (Rust) or skill scripts, if any
 ```
 

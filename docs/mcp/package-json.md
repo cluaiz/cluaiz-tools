@@ -192,6 +192,7 @@ This is the manifest of the `browser` MCP server. It uses every part an MCP pack
 | `author` | No | The server's maker: `name` and `url` |
 | `license` | Yes | The server's license |
 | `icon` | Yes | Always `assets/icon.svg` |
+| `preview` | No | Pictures and one YouTube video for the Store. See [Preview](../package-spec.md#preview-optional) |
 | `tags` | No | Shown in the App. They do not match an MCP server |
 | `triggers` | Yes | A plain list of words and phrases that offer this server to the model |
 | `dependencies` | Yes | Other tools, with `need` and `info`. See [Dependencies](#dependencies) |
