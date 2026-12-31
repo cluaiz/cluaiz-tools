@@ -348,7 +348,7 @@ Standard release addresses are in [Build pipeline](architecture/build-pipeline.m
 
 ## App mini-app metadata — private P6 contract
 
-App extension runtime metadata has a separate private schema. The App reference is [Mini-app contract](../../cluaiz-app/src/extensions/CONTRACT.md); its validator is `cluaiz-app/src/extensions/contract.ts`.
+App extension runtime metadata has a separate private schema. The App reference is [Mini-app contract](https://github.com/cluaiz/cluaiz-app/blob/main/src/extensions/CONTRACT.md); its validator is `cluaiz-app/src/extensions/contract.ts`.
 
 An external extension release can declare its complete contract under `versions[exactVersion].app`. Its canonical `publisher.app-name`, exact version and package-relative `runtime.entry` must match the explicit host identity mapping, selected version and `files.entry`. Short catalogue IDs remain catalogue identities; author names and repository URLs do not assign a publisher or permission. A catalogue entry cannot claim compiled `bundled` provenance.
 
