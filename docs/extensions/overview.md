@@ -1,6 +1,6 @@
 # 🌐 Cluaiz Extensions Architecture
 
-> **Experimental.** Extensions may or may not ship. The Engine does not install or run them, and no other tool depends on them. This page describes a design, not a working feature. The code in `extensions/` is kept, but `family.json` lists none of it until extensions ship.
+> **Experimental.** Extensions may or may not ship. The Engine does not install or run them, and no other tool depends on them. This page describes a design, not a working feature. Each extension lives in its own repository; `extensions/family.json` holds only the pointers and is empty today.
 
 This document defines the architectural specification, execution boundary, and lifecycle of **Extensions** within the Cluaiz ecosystem.
 
@@ -139,7 +139,7 @@ remain alive in tray (~8–12 MB total)
 An Extension package adheres to the standard Cluaiz Tools directory layout:
 
 ```text
-cluaiz-tools/extensions/browser-voice/
+my-extension/                 # its own repository
 ├── package.json          # Manifest declaring hub_type: "extension" & cluaiz block
 ├── README.md             # Extension documentation and usage guide
 ├── assets/

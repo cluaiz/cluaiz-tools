@@ -70,8 +70,8 @@ cluaiz plugin config web-search TAVILY_API_KEY    # a free key gives dependable 
 | **Skill** | Instructions in `SKILL.md`, optionally with scripts | Instructions for the model; scripts as normal programs | Nothing, or the script's language (Python) | Teach the model a way of working, or run a small script |
 | **MCP server** | An outside program that speaks MCP | A separate process the Engine starts | Usually Node.js or `uv` | Use files, programs or a service that already has an MCP server |
 
-**Extensions** in [`extensions/`](extensions/) are mini-apps for the Cluaiz App. They are experimental, are not
-in the registry, and the Engine does not run them.
+**Extensions** are mini-apps for the Cluaiz App. Each one lives in its own repository;
+[`extensions/family.json`](extensions/family.json) is the list that points to them.
 
 [Skills, plugins, MCP and extensions](docs/architecture/plugin_vs_mcp_vs_extension_vs_skill.md) explains the
 differences in detail.
@@ -227,7 +227,7 @@ with a small model, and open a pull request.
 | [`plugins/`](plugins/) | WebAssembly plugins, each with `package.json`, `SKILL.md`, `README.md` and Rust source |
 | [`skills/`](skills/) | Skills, each with `package.json`, `SKILL.md`, `README.md` and optional `scripts/` |
 | [`mcp/`](mcp/) | MCP server packages: a `package.json` with the pinned command, plus `SKILL.md` and `README.md` |
-| [`extensions/`](extensions/) | Experimental App mini-apps, not released |
+| [`extensions/`](extensions/) | `family.json`, the list of App extensions, each in its own repository |
 | [`docs/`](docs/) | Guides, specifications and architecture |
 | [`registry.json`](registry.json) | The entry point the Engine reads |
 | [`.github/`](.github/) | The Tools Builder workflow and issue templates |

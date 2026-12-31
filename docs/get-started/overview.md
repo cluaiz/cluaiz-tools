@@ -34,6 +34,6 @@ cluaiz-tools/
 ├── skills/           family.json and skill folders
 ├── plugins/          family.json and plugin folders
 ├── mcp/              family.json and server descriptions
-├── extensions/       Experimental
+├── extensions/       family.json, pointers to extensions in their own repositories
 └── docs/             This documentation
 ```

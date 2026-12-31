@@ -42,7 +42,7 @@ This document defines the formal schema and configuration fields for **Extension
     "extensions": {
       "browser-voice": {
         "version": "^1.0.0",
-        "url": "https://raw.githubusercontent.com/cluaiz/cluaiz-tools/main/extensions/browser-voice/package.json",
+        "url": "https://raw.githubusercontent.com/<owner>/browser-voice/main/package.json",
         "need": "required",
         "info": "Its voice and lip sync use the browser speech of browser-voice"
       }
@@ -63,7 +63,7 @@ This document defines the formal schema and configuration fields for **Extension
           "assets/banner.png",
           "assets/preview1.png"
         ],
-        "file_directory": "https://github.com/cluaiz/cluaiz-tools/releases/download/v1.0.0/my-assistant.zip"
+        "file_directory": "https://github.com/<owner>/my-assistant/releases/download/v1.0.0/my-assistant.zip"
       },
       "execution": {
         "modes": [
