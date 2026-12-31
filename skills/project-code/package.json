@@ -1,0 +1,199 @@
+{
+  "id": "project-code",
+  "name": "Project Code",
+  "category": "engineering",
+  "hub_type": "skill",
+  "icon": "assets/icon.svg",
+  "description": "Read, create and edit project files or run a project build and terminal commands in the open folder.",
+  "author": {
+    "name": "Cluaiz",
+    "url": "https://github.com/cluaiz"
+  },
+  "license": "Apache-2.0",
+  "tags": [
+    "Code",
+    "Build"
+  ],
+  "dependencies": {
+    "plugins": {},
+    "mcp": {},
+    "skills": {}
+  },
+  "permissions": {
+    "programs": {
+      "info": "Runs approved commands and project scripts with host access",
+      "allow": false,
+      "run": [
+        "python",
+        "python3",
+        "node",
+        "npm",
+        "git",
+        "cargo"
+      ]
+    },
+    "files": {
+      "info": "Read and change source files in the active project",
+      "allow": false,
+      "can": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "where": "workspace"
+    }
+  },
+  "latest_version": "1.0.1",
+  "versions": {
+    "1.0.0": {
+      "updated_at": "2026-12-30T00:00:00Z",
+      "files": {
+        "readme": "README.md",
+        "skill": "SKILL.md",
+        "icon": "assets/icon.svg",
+        "scripts": [
+          "scripts/project.py"
+        ]
+      }
+    },
+    "1.0.1": {
+      "updated_at": "2026-12-31T00:00:00Z",
+      "files": {
+        "readme": "README.md",
+        "skill": "SKILL.md",
+        "icon": "assets/icon.svg",
+        "scripts": [
+          "scripts/project.py"
+        ]
+      }
+    }
+  },
+  "triggers": {
+    "semantic": [
+      "edit project files",
+      "build project",
+      "run tests"
+    ]
+  },
+  "functions": [
+    {
+      "name": "project_build",
+      "description": "Run npm run build at the open project root. No arguments.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "project_build_in",
+      "description": "Only for a subfolder explicitly requested by the user. Run its npm build.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "folder": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "folder"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "project_read",
+      "description": "Read a project-relative UTF-8 file. Optional character offset.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "project_write",
+      "description": "Create a new UTF-8 file without overwriting.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "project_edit",
+      "description": "Replace one unique literal match in an existing file.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "old": {
+            "type": "string"
+          },
+          "new": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "old",
+          "new"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "project_terminal",
+      "description": "Run approved npm, node, python, git or cargo argv without shell syntax.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "argv": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "folder": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "argv"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "execution": {
+    "type": "script_runner",
+    "scratch_dir": "scratch",
+    "default_language": "python",
+    "command": "{python} -I \"{tool_dir}/scripts/project.py\" \"{file}\""
+  },
+  "security_mode": "sandboxed"
+}

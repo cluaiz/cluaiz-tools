@@ -95,6 +95,7 @@ differences in detail.
 | `deep-research` | Plans a research question, searches and reads pages onto disk, and writes a cited Markdown report |
 | `code-reviewer` | Reviews code for bugs, security problems and duplicated logic; collects the diff to review |
 | `code-interpreter` | Runs code in Python, JavaScript, Rust, Go and more, and returns its real output |
+| `project-code` | Reads, creates and edits the files of the open project and runs its build and checks, each call after approval |
 | `build-feature` | Understand, plan, write a failing test, build and verify a feature or a fix |
 | `frontend-design` | Rules for pages and screens that look finished and work for everyone, and a UI accessibility check |
 | `git-assistant` | Commit messages, a check of staged changes for secrets and build output, and merge conflicts |

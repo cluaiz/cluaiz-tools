@@ -2,6 +2,10 @@
   "category": "skills",
   "name": "Cluaiz Skills",
   "items": {
+    "project-code": {
+      "type": "local",
+      "path": "project-code/package.json"
+    },
     "code-reviewer": {
       "type": "local",
       "path": "code-reviewer/package.json"
