@@ -7,10 +7,9 @@ Skills, plugins and MCP servers that give the models in Cluaiz real abilities: s
 
 </br>
 <p align="center">
-  <img src="https://img.shields.io/badge/Status-Pre--release-orange?style=for-the-badge" alt="Status">
   <img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=for-the-badge" alt="License">
   <img src="https://img.shields.io/badge/Runtime-WebAssembly_%26_MCP-purple?style=for-the-badge" alt="Runtime">
-  <img src="https://img.shields.io/badge/Tools-23-success?style=for-the-badge" alt="Tools">
+  <img src="https://img.shields.io/badge/Tools-27-success?style=for-the-badge" alt="Tools">
 </p>
 
 <p align="center">
@@ -27,8 +26,8 @@ act: look things up, read and write files, run code, use a browser, call service
 
 This repository is the official registry of those tools:
 
-- **23 tools** in three types: WebAssembly plugins, skills and MCP servers.
-- **Installed with one command** (`cluaiz plugin install web-search`). Plugins and most skills need nothing else; MCP servers need Node.js or `uv`.
+- **27 tools** in three types: WebAssembly plugins, skills and MCP servers.
+- **Installed with one command** (`cluaiz plugin install web-search`). Most plugins and skills need nothing else; MCP servers need Node.js or `uv`.
 - **Loaded only when needed.** The model sees short cards only for the tools that fit the message, and the full
   instructions only when it asks for one, so tools leave room for the work in a small model's context.
 - **Run under the Engine's rules:** plugins in a WebAssembly sandbox, keys never shown to a plugin, and approval
@@ -86,7 +85,9 @@ differences in detail.
 | `text` | SHA-256, Base64, regular expressions, line diffs and counts | No |
 | `time` | The date and time on this computer, and date arithmetic | No |
 | `rank` | Ranks documents it is given against a query. It cannot read files | No |
-| `web-search` | Searches the web and reads pages. Works without a key; a free key or SearXNG makes it dependable | `https` only |
+| `ocr` | Reads the text in a photo or scan on this computer. Needs Python and Tesseract | Only to download a language, once |
+| `http-request` | Calls a public API and reads its JSON or text; a saved key is filled in by the Engine | `https` only |
+| `web-search` | Searches the web, reads pages, follows the links of a site within limits and returns tables as CSV. Works without a key; a free key or SearXNG makes it dependable | `https` only |
 
 ### Skills
 
@@ -94,6 +95,7 @@ differences in detail.
 | :--- | :--- |
 | `deep-research` | Plans a research question, searches and reads pages onto disk, and writes a cited Markdown report |
 | `code-reviewer` | Reviews code for bugs, security problems and duplicated logic; collects the diff to review |
+| `visuals` | Draws charts, number cards and diagrams inside the answer |
 | `code-interpreter` | Runs code in Python, JavaScript, Rust, Go and more, and returns its real output |
 | `project-code` | Reads, creates and edits the files of the open project and runs its build and checks, each call after approval |
 | `build-feature` | Understand, plan, write a failing test, build and verify a feature or a fix |
