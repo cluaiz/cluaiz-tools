@@ -10,8 +10,8 @@ This document defines the formal schema and configuration fields for **Extension
 
 ```json
 {
-  "id": "my-assistant",
-  "name": "My Assistant Companion",
+  "id": "my-companion",
+  "name": "My Companion",
   "category": "companion",
   "hub_type": "extension",
   "build_type": "typescript",
@@ -63,7 +63,7 @@ This document defines the formal schema and configuration fields for **Extension
           "assets/banner.png",
           "assets/preview1.png"
         ],
-        "file_directory": "https://github.com/cluaiz/cluaiz-tools/releases/download/v1.0.0/my-assistant.zip"
+        "file_directory": "https://github.com/cluaiz/cluaiz-tools/releases/download/v1.0.0/my-companion.zip"
       },
       "execution": {
         "modes": [
@@ -88,7 +88,7 @@ This document defines the formal schema and configuration fields for **Extension
 
 | Field | Type | Required | Description |
 | :--- | :---: | :---: | :--- |
-| `id` | `string` | **Yes** | Unique package identifier (e.g. `my-assistant`, `browser-voice`). |
+| `id` | `string` | **Yes** | Unique package identifier (e.g. `my-companion`, `browser-voice`). |
 | `name` | `string` | **Yes** | Human-readable display title. |
 | `category` | `string` | **Yes** | Classification group (`audio`, `companion`, `utility`, `developer-tools`). |
 | `hub_type` | `string` | **Yes** | Must be strictly set to `"extension"`. |
