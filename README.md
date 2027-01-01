@@ -19,9 +19,7 @@ Skills, plugins and MCP servers that give the models in Cluaiz real abilities: s
   <a href="https://discord.gg/CYU6X9f7vd"><b>Discord</b></a>
 </p>
 
-<p align="center">
-  <video src="https://github.com/user-attachments/assets/2820e407-e509-4702-b93f-d2f4337428eb" controls width="100%"></video>
-</p>
+https://github.com/user-attachments/assets/2820e407-e509-4702-b93f-d2f4337428eb
 
 ## About Cluaiz Tools
 
